@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const site = 'https://example.com';
+const site = 'https://blog.kfarrag.com';
 
 export default defineConfig({
   site,
