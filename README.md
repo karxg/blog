@@ -94,6 +94,8 @@ npm run build
 npx wrangler pages deploy dist
 ```
 
+`wrangler.toml` at the repo root sets `pages_build_output_dir = "dist"`, so Cloudflare knows where the static output lives even if the dashboard's "Build output directory" field is left blank or wrong — if you ever hit `Could not detect a directory containing static files`, that's the field to check (or just make sure `wrangler.toml` is present and the build command is `npm run build`).
+
 ## Project structure
 
 ```
