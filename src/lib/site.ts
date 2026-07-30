@@ -1,8 +1,8 @@
 export const SITE = {
-  title: 'Karim',
-  description: 'Notes on software, systems, and things I’m learning.',
-  author: 'Karim',
-  url: 'https://example.com',
+  title: 'Karim Farrag',
+  description: 'Notes on VC, AI, EdTech, Startups, and things I’m learning.',
+  author: 'Karim Farrag',
+  url: 'https://blog.kfarrag.com',
   locale: 'en',
   postsPerPage: 8,
 };
