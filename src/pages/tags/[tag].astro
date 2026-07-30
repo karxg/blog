@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = new Set(posts.flatMap((post) => post.data.tags));
+
+  return [...tags].map((tag) => {
+    const filtered = posts
+      .filter((post) => post.data.tags.includes(tag))
+      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    return { params: { tag }, props: { tag, posts: filtered } };
+  });
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`Posts tagged “${tag}”.`}>
+  <a href="/tags" class="mb-6 inline-flex items-center gap-1 text-sm text-fg-muted transition-colors hover:text-fg">
+    &larr; All tags
+  </a>
+  <h1 class="text-2xl font-bold tracking-tight text-fg">#{tag}</h1>
+  <p class="mt-2 text-fg-muted">{posts.length} post{posts.length === 1 ? '' : 's'}</p>
+
+  <div class="mt-8 divide-y divide-border">
+    {posts.map((post) => <PostCard post={post} />)}
+  </div>
+</BaseLayout>

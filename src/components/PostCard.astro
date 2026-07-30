@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '@/lib/format';
+import { readingTime } from '@/lib/reading-time';
+import TagPill from './TagPill.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+---
+
+<article class="group py-6 first:pt-0">
+  <a href={`/blog/${post.id}`} class="block">
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2 text-xs text-fg-muted">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span aria-hidden="true">&middot;</span>
+        <span>{readingTime(post.body ?? '')}</span>
+      </div>
+      <h2 class="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
+        {post.data.title}
+      </h2>
+      <p class="text-sm leading-relaxed text-fg-muted">{post.data.description}</p>
+    </div>
+  </a>
+  {
+    post.data.tags.length > 0 && (
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        {post.data.tags.map((tag) => (
+          <TagPill tag={tag} />
+        ))}
+      </div>
+    )
+  }
+</article>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search the blog.">
+  <h1 class="text-2xl font-bold tracking-tight text-fg">Search</h1>
+  <div id="search" class="mt-8"></div>
+  <p id="search-fallback" class="mt-8 hidden text-fg-muted">
+    Search is only available in the built site (it isn’t indexed during local dev). Run
+    <code class="rounded bg-surface-2 px-1.5 py-0.5">npm run build &amp;&amp; npm run preview</code> to try it.
+  </p>
+</BaseLayout>
+
+<style is:global>
+  #search {
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--fg);
+    --pagefind-ui-background: var(--bg);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-tag: var(--bg-subtle);
+    --pagefind-ui-font: var(--font-sans);
+    --pagefind-ui-border-radius: 10px;
+  }
+</style>
+
+<script>
+  function loadStylesheet(href: string) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  function initSearch() {
+    const script = document.createElement('script');
+    // Generated at build time by the `pagefind` postbuild step; absent in `astro dev`.
+    script.src = '/pagefind/pagefind-ui.js';
+    script.onload = () => {
+      loadStylesheet('/pagefind/pagefind-ui.css');
+      // @ts-expect-error global provided by pagefind-ui.js
+      new PagefindUI({ element: '#search', showSubResults: true, showImages: false });
+    };
+    script.onerror = () => {
+      document.getElementById('search-fallback')?.classList.remove('hidden');
+    };
+    document.body.appendChild(script);
+  }
+  initSearch();
+</script>

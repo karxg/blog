@@ -1,0 +1,30 @@
+---
+import type { Page } from 'astro';
+
+interface Props {
+  page: Page<unknown>;
+}
+const { page } = Astro.props;
+---
+
+{
+  (page.url.prev || page.url.next) && (
+    <nav aria-label="Pagination" class="mt-10 flex items-center justify-between border-t border-border pt-6 text-sm">
+      {page.url.prev ? (
+        <a href={page.url.prev} class="font-medium text-fg transition-colors hover:text-accent">
+          &larr; Newer posts
+        </a>
+      ) : (
+        <span />
+      )}
+      <span class="text-fg-muted">Page {page.currentPage} of {page.lastPage}</span>
+      {page.url.next ? (
+        <a href={page.url.next} class="font-medium text-fg transition-colors hover:text-accent">
+          Older posts &rarr;
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

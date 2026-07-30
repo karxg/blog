@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------- */
+/* Theme tokens                                                           */
+/*                                                                        */
+/* Each accent theme defines a light palette on [data-theme="name"] and a */
+/* dark override on .dark[data-theme="name"]. "default" also lives on     */
+/* :root so the site has sane colors before JS sets data-theme.           */
+/* ---------------------------------------------------------------------- */
+
+:root,
+[data-theme="default"] {
+  --bg: #ffffff;
+  --bg-subtle: #f6f6f7;
+  --fg: #17181c;
+  --fg-muted: #5b5f6b;
+  --border: #e4e4e7;
+  --accent: #3457d5;
+  --accent-fg: #ffffff;
+  --selection: #d9e2ff;
+}
+.dark[data-theme="default"],
+.dark:root {
+  --bg: #101114;
+  --bg-subtle: #17181c;
+  --fg: #eceef1;
+  --fg-muted: #9a9ea8;
+  --border: #2a2c33;
+  --accent: #7c9aff;
+  --accent-fg: #101114;
+  --selection: #2c3768;
+}
+
+[data-theme="sunset"] {
+  --bg: #fffaf3;
+  --bg-subtle: #fbf0e0;
+  --fg: #241a12;
+  --fg-muted: #7a614c;
+  --border: #eeddc4;
+  --accent: #d9631e;
+  --accent-fg: #fffaf3;
+  --selection: #ffddb8;
+}
+.dark[data-theme="sunset"] {
+  --bg: #1a130d;
+  --bg-subtle: #241a12;
+  --fg: #fbead9;
+  --fg-muted: #b89a80;
+  --border: #3a2b1c;
+  --accent: #ff9d52;
+  --accent-fg: #1a130d;
+  --selection: #4a2f14;
+}
+
+[data-theme="forest"] {
+  --bg: #f9fbf7;
+  --bg-subtle: #eef4e8;
+  --fg: #16201a;
+  --fg-muted: #556655;
+  --border: #dbe6d5;
+  --accent: #2f7a4f;
+  --accent-fg: #f9fbf7;
+  --selection: #cdead7;
+}
+.dark[data-theme="forest"] {
+  --bg: #0e1712;
+  --bg-subtle: #16201a;
+  --fg: #e5f0e6;
+  --fg-muted: #92a894;
+  --border: #26362a;
+  --accent: #5fce8b;
+  --accent-fg: #0e1712;
+  --selection: #1c3a28;
+}
+
+[data-theme="ocean"] {
+  --bg: #f5fafd;
+  --bg-subtle: #e7f2f8;
+  --fg: #101c22;
+  --fg-muted: #4d6673;
+  --border: #d3e6ee;
+  --accent: #0f7ea3;
+  --accent-fg: #f5fafd;
+  --selection: #c6e8f5;
+}
+.dark[data-theme="ocean"] {
+  --bg: #0a1418;
+  --bg-subtle: #101c22;
+  --fg: #dff1f7;
+  --fg-muted: #83a3b0;
+  --border: #1e323a;
+  --accent: #4fd2ff;
+  --accent-fg: #0a1418;
+  --selection: #103246;
+}
+
+[data-theme="grape"] {
+  --bg: #fbf9fd;
+  --bg-subtle: #f1ebf7;
+  --fg: #1d1523;
+  --fg-muted: #6a5c76;
+  --border: #e4d7ee;
+  --accent: #7c3aed;
+  --accent-fg: #fbf9fd;
+  --selection: #e4d3fb;
+}
+.dark[data-theme="grape"] {
+  --bg: #150f1a;
+  --bg-subtle: #1d1523;
+  --fg: #efe6f7;
+  --fg-muted: #a795b0;
+  --border: #2f2338;
+  --accent: #b78bff;
+  --accent-fg: #150f1a;
+  --selection: #372250;
+}
+
+@theme inline {
+  --color-surface: var(--bg);
+  --color-surface-2: var(--bg-subtle);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --font-sans: "InterVariable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+::selection {
+  background-color: var(--selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Visible focus ring everywhere, keyboard-only via :focus-visible */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Prose styling for blog post content                                    */
+/* ---------------------------------------------------------------------- */
+
+.prose {
+  color: var(--fg);
+  max-width: 68ch;
+  line-height: 1.75;
+}
+.prose > * + * {
+  margin-top: 1.35em;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2em;
+  margin-bottom: 0.6em;
+  scroll-margin-top: 6rem;
+}
+.prose h2 {
+  font-size: 1.5em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+}
+.prose h3 {
+  font-size: 1.2em;
+}
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1em;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+.prose code:not(pre code) {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.prose pre {
+  padding: 1em;
+  border-radius: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  font-size: 0.875em;
+  line-height: 1.6;
+}
+.prose pre code {
+  font-family: var(--font-mono);
+}
+.prose img {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+.prose th {
+  background: var(--bg-subtle);
+}

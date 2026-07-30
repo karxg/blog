@@ -1,0 +1,62 @@
+---
+import { GISCUS } from '@/lib/giscus';
+---
+
+{
+  GISCUS.enabled ? (
+    <section class="mt-16 border-t border-border pt-10" aria-label="Comments">
+      <h2 class="mb-6 text-lg font-semibold text-fg">Discussion</h2>
+      <div id="giscus-container" />
+    </section>
+  ) : (
+    <section class="mt-16 border-t border-border pt-10 text-sm text-fg-muted" aria-label="Comments">
+      Comments aren't configured yet. Add your giscus repo/category IDs in{' '}
+      <code class="rounded bg-surface-2 px-1.5 py-0.5">src/lib/giscus.ts</code> to enable them.
+    </section>
+  )
+}
+
+{
+  GISCUS.enabled && (
+    <script is:inline define:vars={{ GISCUS }}>
+      const container = document.getElementById('giscus-container');
+
+      function currentGiscusTheme() {
+        return document.documentElement.classList.contains('dark') ? GISCUS.darkTheme : GISCUS.lightTheme;
+      }
+
+      function mountGiscus() {
+        if (!container || container.childElementCount > 0) return;
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('data-repo', GISCUS.repo);
+        script.setAttribute('data-repo-id', GISCUS.repoId);
+        script.setAttribute('data-category', GISCUS.category);
+        script.setAttribute('data-category-id', GISCUS.categoryId);
+        script.setAttribute('data-mapping', GISCUS.mapping);
+        script.setAttribute('data-strict', GISCUS.strict ? '1' : '0');
+        script.setAttribute('data-reactions-enabled', GISCUS.reactionsEnabled ? '1' : '0');
+        script.setAttribute('data-emit-metadata', GISCUS.emitMetadata ? '1' : '0');
+        script.setAttribute('data-input-position', GISCUS.inputPosition);
+        script.setAttribute('data-theme', currentGiscusTheme());
+        script.setAttribute('data-lang', 'en');
+        container.appendChild(script);
+      }
+
+      mountGiscus();
+
+      // Keep giscus in sync when the light/dark toggle changes.
+      const observer = new MutationObserver(() => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: currentGiscusTheme() } } },
+          'https://giscus.app'
+        );
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    </script>
+  )
+}
