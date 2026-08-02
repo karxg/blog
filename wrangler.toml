@@ -1,7 +1,7 @@
 # In the Cloudflare dashboard, Settings > Build > Deploy command must be
 # `npx wrangler deploy` (not `npx wrangler versions upload`, which only
 # uploads a version without routing live traffic to it).
-name = "kfarragblog"
+name = "myblogatkfarrag"
 compatibility_date = "2024-09-23"
 
 [build]
