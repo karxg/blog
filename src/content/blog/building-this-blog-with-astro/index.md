@@ -15,11 +15,11 @@ Astro ships zero JavaScript by default and only hydrates the bits that actually 
 
 ## The theme system
 
-Rather than a single light/dark toggle, this site supports a handful of accent themes (Default, Sunset, Forest, Ocean, Grape) layered on top of light/dark mode. It works with two independent state pieces stored in `localStorage`:
+Rather than a single light/dark toggle, this site supports a handful of accent themes (Indigo, Sky, Teal, Violet, Slate) layered on top of light/dark mode. It works with two independent state pieces stored in `localStorage`:
 
 ```ts
-localStorage.setItem('mode', 'dark');   // light | dark
-localStorage.setItem('theme', 'ocean'); // accent palette
+localStorage.setItem('mode', 'dark');  // light | dark
+localStorage.setItem('theme', 'teal'); // accent palette
 ```
 
 A small inline script runs before first paint and applies both as attributes on `<html>`, so there's no flash of the wrong theme:

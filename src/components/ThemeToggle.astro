@@ -66,20 +66,20 @@ import { THEMES } from '@/lib/theme';
   #theme-menu.open {
     display: flex;
   }
-  [data-swatch='default'] {
-    background: #3457d5;
+  [data-swatch='indigo'] {
+    background: #4f46e5;
   }
-  [data-swatch='sunset'] {
-    background: #d9631e;
+  [data-swatch='sky'] {
+    background: #0284c7;
   }
-  [data-swatch='forest'] {
-    background: #2f7a4f;
+  [data-swatch='teal'] {
+    background: #0d9488;
   }
-  [data-swatch='ocean'] {
-    background: #0f7ea3;
-  }
-  [data-swatch='grape'] {
+  [data-swatch='violet'] {
     background: #7c3aed;
+  }
+  [data-swatch='slate'] {
+    background: #334155;
   }
   .theme-option[aria-checked='true'] {
     background: var(--bg-subtle);
@@ -96,7 +96,7 @@ import { THEMES } from '@/lib/theme';
   const options = document.querySelectorAll<HTMLButtonElement>('.theme-option');
 
   function syncOptions() {
-    const current = root.getAttribute('data-theme') || 'default';
+    const current = root.getAttribute('data-theme') || 'indigo';
     options.forEach((opt) => {
       opt.setAttribute('aria-checked', String(opt.dataset.themeOption === current));
     });

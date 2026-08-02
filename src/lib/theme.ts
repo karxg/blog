@@ -1,9 +1,9 @@
 export const THEMES = [
-  { id: 'default', label: 'Default' },
-  { id: 'sunset', label: 'Sunset' },
-  { id: 'forest', label: 'Forest' },
-  { id: 'ocean', label: 'Ocean' },
-  { id: 'grape', label: 'Grape' },
+  { id: 'indigo', label: 'Indigo' },
+  { id: 'sky', label: 'Sky' },
+  { id: 'teal', label: 'Teal' },
+  { id: 'violet', label: 'Violet' },
+  { id: 'slate', label: 'Slate' },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
@@ -22,7 +22,7 @@ export const noFlashScript = `
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     var mode = storedMode || (prefersDark ? 'dark' : 'light');
     root.classList.toggle('dark', mode === 'dark');
-    root.setAttribute('data-theme', storedTheme || 'default');
+    root.setAttribute('data-theme', storedTheme || 'indigo');
   } catch (e) {}
 })();
 `;
