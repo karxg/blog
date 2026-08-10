@@ -1,36 +1,48 @@
 ---
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '@/lib/format';
-import { readingTime } from '@/lib/reading-time';
-import TagPill from './TagPill.astro';
+import { readingMinutes } from '@/lib/reading-time';
+import CoverPlaceholder from './CoverPlaceholder.astro';
 
 interface Props {
   post: CollectionEntry<'blog'>;
 }
 const { post } = Astro.props;
+const { title, description, pubDate, heroImage, heroImageAlt, tags } = post.data;
+
+const minutes = readingMinutes(post.body ?? '');
+// Decorative length indicator: longer posts fill more of the bar, capped at 10min.
+const fillPct = Math.min(100, Math.max(15, Math.round((minutes / 10) * 100)));
+const category = tags[0];
 ---
 
-<article class="group py-6 first:pt-0">
-  <a href={`/blog/${post.id}`} class="block">
-    <div class="flex flex-col gap-1.5">
-      <div class="flex items-center gap-2 text-xs text-fg-muted">
-        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-        <span aria-hidden="true">&middot;</span>
-        <span>{readingTime(post.body ?? '')}</span>
+<a href={`/blog/${post.id}`} class="post-card group" data-tags={tags.join('|')}>
+  <div class="cover">
+    {
+      heroImage ? (
+        <Image src={heroImage} alt={heroImageAlt ?? ''} class="h-full w-full object-cover" widths={[300, 600]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+      ) : (
+        <CoverPlaceholder seed={post.id} />
+      )
+    }
+  </div>
+  <div class="card-body">
+    {category && (
+      <span class="inline-flex w-fit items-center rounded-full border border-border px-2.5 py-0.5 text-xs text-fg-muted">
+        {category}
+      </span>
+    )}
+    <h3 class="text-base font-semibold text-fg transition-colors group-hover:text-accent">{title}</h3>
+    <p class="excerpt text-sm leading-relaxed text-fg-muted">{description}</p>
+    <div class="mt-auto pt-2">
+      <div class="h-[3px] w-full overflow-hidden rounded-full bg-surface-2">
+        <div class="h-full rounded-full bg-accent" style={`width:${fillPct}%`} />
       </div>
-      <h2 class="text-lg font-semibold text-fg transition-colors group-hover:text-accent">
-        {post.data.title}
-      </h2>
-      <p class="text-sm leading-relaxed text-fg-muted">{post.data.description}</p>
+      <div class="mt-2 flex items-center justify-between text-xs text-fg-muted">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        <span>{minutes} min</span>
+      </div>
     </div>
-  </a>
-  {
-    post.data.tags.length > 0 && (
-      <div class="mt-3 flex flex-wrap gap-1.5">
-        {post.data.tags.map((tag) => (
-          <TagPill tag={tag} />
-        ))}
-      </div>
-    )
-  }
-</article>
+  </div>
+</a>

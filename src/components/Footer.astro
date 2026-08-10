@@ -1,21 +1,30 @@
 ---
-import { SITE, SOCIAL_LINKS } from '@/lib/site';
+import { NAV_LINKS, SITE } from '@/lib/site';
+
+interface Props {
+  wide?: boolean;
+}
+const { wide = false } = Astro.props;
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="mt-24 border-t border-border">
-  <div class="mx-auto flex max-w-3xl flex-col items-center gap-3 px-5 py-10 text-sm text-fg-muted sm:flex-row sm:justify-between">
-    <p>&copy; {year} {SITE.author}. All rights reserved.</p>
-    <div class="flex items-center gap-4">
+  <div
+    class:list={[
+      'mx-auto flex flex-col items-center gap-3 px-5 py-8 text-sm text-fg-muted sm:flex-row sm:justify-between',
+      wide ? 'max-w-6xl' : 'max-w-3xl',
+    ]}
+  >
+    <p>&copy; {year} {SITE.author}. Built with opinions.</p>
+    <nav aria-label="Footer" class="flex items-center gap-4">
       {
-        SOCIAL_LINKS.map((link) => (
-          <a href={link.href} class="transition-colors hover:text-fg" rel="me noopener noreferrer" target={link.href.startsWith('http') ? '_blank' : undefined}>
+        NAV_LINKS.map((link) => (
+          <a href={link.href} class="transition-colors hover:text-fg">
             {link.label}
           </a>
         ))
       }
-      <a href="/rss.xml" class="transition-colors hover:text-fg">RSS</a>
-    </div>
+    </nav>
   </div>
 </footer>

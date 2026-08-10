@@ -2,26 +2,31 @@
 import type { GetStaticPathsOptions } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostCard from '@/components/PostCard.astro';
+import CategoryFilter from '@/components/CategoryFilter.astro';
 import Pagination from '@/components/Pagination.astro';
 import { getCollection } from 'astro:content';
+import { topTags } from '@/lib/tags';
 import { SITE } from '@/lib/site';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );
-  return paginate(posts, { pageSize: SITE.postsPerPage });
+  return paginate(posts, { pageSize: SITE.postsPerPage, props: { tags: topTags(posts, 4) } });
 }
 
-const { page } = Astro.props;
+const { page, tags } = Astro.props;
 ---
 
-<BaseLayout title="Blog" description="All posts.">
+<BaseLayout title="Blog" description="All posts." wide>
   <h1 class="text-2xl font-bold tracking-tight text-fg">Blog</h1>
   <p class="mt-2 text-fg-muted">{page.total} post{page.total === 1 ? '' : 's'}</p>
 
-  <div class="mt-8 divide-y divide-border">
-    {page.data.map((post) => <PostCard post={post} />)}
+  <div class="mt-8">
+    <CategoryFilter tags={tags} targetId="blog-grid" />
+    <div id="blog-grid" class="post-collection" data-view="cards">
+      {page.data.map((post) => <PostCard post={post} />)}
+    </div>
   </div>
 
   <Pagination page={page} />

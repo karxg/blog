@@ -1,0 +1,45 @@
+---
+/**
+ * Deterministic gradient placeholder for posts without a heroImage.
+ * Same seed (post slug/title) always produces the same gradient, so
+ * cards stay visually stable across rebuilds.
+ */
+interface Props {
+  seed: string;
+  class?: string;
+}
+const { seed, class: className } = Astro.props;
+
+function hashString(input: string): number {
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    hash = (hash << 5) - hash + input.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+const hash = hashString(seed);
+const hueA = hash % 360;
+const hueB = (hueA + 45 + (hash % 30)) % 360;
+const gradientId = `cover-${hash}`;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 400 225"
+  preserveAspectRatio="xMidYMid slice"
+  class:list={['h-full w-full', className]}
+  role="img"
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color={`hsl(${hueA} 70% 55%)`} />
+      <stop offset="100%" stop-color={`hsl(${hueB} 70% 45%)`} />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="225" fill={`url(#${gradientId})`} />
+  <circle cx={320 + (hash % 40)} cy={50 + (hash % 30)} r="65" fill="rgba(255,255,255,0.08)" />
+  <circle cx={70 - (hash % 30)} cy={180} r="85" fill="rgba(255,255,255,0.06)" />
+</svg>

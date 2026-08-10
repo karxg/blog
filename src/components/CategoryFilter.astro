@@ -1,0 +1,104 @@
+---
+/**
+ * Client-side filter pills + a Cards/List view toggle for a `.post-collection`
+ * grid. Purely progressive enhancement: every card is server-rendered and
+ * visible without JS; this just hides/reflows what's already there.
+ */
+interface Props {
+  tags: string[];
+  targetId: string;
+}
+const { tags, targetId } = Astro.props;
+---
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3" data-category-filter data-target={targetId}>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Filter posts by category">
+    <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All</button>
+    {
+      tags.map((tag) => (
+        <button type="button" class="filter-pill" data-filter={tag} aria-pressed="false">
+          {tag}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="inline-flex rounded-full border border-border p-0.5" role="group" aria-label="Post view">
+    <button type="button" class="view-toggle" data-view-option="cards" aria-pressed="true">Cards</button>
+    <button type="button" class="view-toggle" data-view-option="list" aria-pressed="false">List</button>
+  </div>
+</div>
+
+<style>
+  .filter-pill {
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    transition: all 0.15s ease;
+  }
+  .filter-pill:hover {
+    color: var(--fg);
+    border-color: var(--accent);
+  }
+  .filter-pill[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  .view-toggle {
+    border-radius: 9999px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    transition: all 0.15s ease;
+  }
+  .view-toggle[aria-pressed='true'] {
+    background: var(--bg-subtle);
+    color: var(--fg);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-category-filter]').forEach((bar) => {
+    const targetId = bar.dataset.target!;
+    const grid = document.getElementById(targetId);
+    if (!grid) return;
+
+    const filterButtons = bar.querySelectorAll<HTMLButtonElement>('.filter-pill');
+    const viewButtons = bar.querySelectorAll<HTMLButtonElement>('.view-toggle');
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.post-card'));
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter!;
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        cards.forEach((card) => {
+          const tags = (card.dataset.tags ?? '').split('|');
+          const show = filter === 'all' || tags.includes(filter);
+          card.style.display = show ? '' : 'none';
+        });
+      });
+    });
+
+    const storageKey = `postView:${targetId}`;
+    function setView(view: string) {
+      grid!.setAttribute('data-view', view);
+      viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewOption === view)));
+      try {
+        localStorage.setItem(storageKey, view);
+      } catch {}
+    }
+    viewButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.viewOption!));
+    });
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (stored) setView(stored);
+    } catch {}
+  });
+</script>

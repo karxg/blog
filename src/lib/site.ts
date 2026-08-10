@@ -1,10 +1,12 @@
 export const SITE = {
   title: 'Karim Farrag',
+  tagline: 'VC · AI · EdTech · Startups',
   description: 'Notes on VC, AI, EdTech, Startups, and things I’m learning.',
   author: 'Karim Farrag',
   url: 'https://blog.kfarrag.com',
   locale: 'en',
   postsPerPage: 8,
+  postsPerGrid: 6,
 };
 
 export const NAV_LINKS = [
