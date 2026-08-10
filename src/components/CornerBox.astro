@@ -1,0 +1,18 @@
+---
+/**
+ * Bordered box with small "+" marks at each corner — a recurring accent
+ * on boxed sections (hero image, next-post nav).
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['corner-box', className]}>
+  <span class="corner corner-tl" aria-hidden="true">+</span>
+  <span class="corner corner-tr" aria-hidden="true">+</span>
+  <span class="corner corner-bl" aria-hidden="true">+</span>
+  <span class="corner corner-br" aria-hidden="true">+</span>
+  <slot />
+</div>

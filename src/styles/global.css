@@ -253,6 +253,41 @@ body {
 }
 
 /* ---------------------------------------------------------------------- */
+/* Corner-mark bordered box (hero image, next-post nav, pull-quotes)      */
+/* ---------------------------------------------------------------------- */
+
+.corner-box {
+  position: relative;
+  border: 1px solid var(--border);
+}
+.corner-box .corner {
+  position: absolute;
+  z-index: 1;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--fg-muted);
+  background: var(--bg);
+  pointer-events: none;
+  user-select: none;
+}
+.corner-box .corner-tl {
+  top: -7px;
+  left: -7px;
+}
+.corner-box .corner-tr {
+  top: -7px;
+  right: -7px;
+}
+.corner-box .corner-bl {
+  bottom: -7px;
+  left: -7px;
+}
+.corner-box .corner-br {
+  bottom: -7px;
+  right: -7px;
+}
+
+/* ---------------------------------------------------------------------- */
 /* Prose styling for blog post content                                    */
 /* ---------------------------------------------------------------------- */
 
@@ -295,10 +330,20 @@ body {
   font-weight: 600;
 }
 .prose blockquote {
-  border-left: 3px solid var(--accent);
-  padding-left: 1em;
-  color: var(--fg-muted);
-  font-style: italic;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1.5em;
+  margin-left: 0;
+  margin-right: 0;
+  text-align: center;
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.prose blockquote p {
+  margin: 0;
 }
 .prose code:not(pre code) {
   background: var(--bg-subtle);
