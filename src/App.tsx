@@ -12,6 +12,7 @@ const ProjectsPage = lazy(() => import("@/pages/admin/ProjectsPage"));
 const ProjectBuilderPage = lazy(() => import("@/pages/admin/ProjectBuilderPage"));
 const ProjectResponsesPage = lazy(() => import("@/pages/admin/ProjectResponsesPage"));
 const ProjectAnalyticsPage = lazy(() => import("@/pages/admin/ProjectAnalyticsPage"));
+const AuditLogPage = lazy(() => import("@/pages/admin/AuditLogPage"));
 const FeedbackPage = lazy(() => import("@/pages/public/FeedbackPage"));
 const PreviewPage = lazy(() => import("@/pages/PreviewPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -62,6 +63,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <ProjectAnalyticsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/audit-log"
+              element={
+                <ProtectedRoute>
+                  <AuditLogPage />
                 </ProtectedRoute>
               }
             />

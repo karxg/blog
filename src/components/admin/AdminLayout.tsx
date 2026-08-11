@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { to: "/admin", label: "Overview", end: true },
   { to: "/admin/projects", label: "Projects", end: false },
+  { to: "/admin/audit-log", label: "Audit log", end: false },
 ];
 
 export function AdminLayout({ children, wide }: { children: ReactNode; wide?: boolean }) {

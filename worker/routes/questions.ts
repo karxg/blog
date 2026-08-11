@@ -8,6 +8,7 @@ import { mapQuestion } from "../lib/mappers";
 import { getOwnedProjectOrThrow } from "../lib/projectAccess";
 import { getOwnedQuestionOrThrow } from "../lib/questionAccess";
 import { requireAuth } from "../middleware/requireAuth";
+import { logAudit } from "../lib/audit";
 
 export const questionRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 // Scoped (not "*") — this router is mounted at bare "/api", and a blanket "*" here
@@ -61,6 +62,13 @@ questionRoutes.post("/projects/:projectId/questions", async (c) => {
     .run();
 
   await c.env.DB.prepare("UPDATE projects SET updated_at = ? WHERE id = ?").bind(now, project.id).run();
+  await logAudit(c.env, {
+    userId: user.id,
+    action: "create",
+    entityType: "question",
+    entityId: id,
+    metadata: { projectId: project.id, type: parsed.data.type, title: parsed.data.title },
+  });
 
   const row = await c.env.DB.prepare("SELECT * FROM questions WHERE id = ?").bind(id).first();
   return ok(c, mapQuestion(row as never), 201);
@@ -120,6 +128,8 @@ questionRoutes.patch("/questions/:id", async (c) => {
     )
     .run();
 
+  await logAudit(c.env, { userId: user.id, action: "update", entityType: "question", entityId: question.id, metadata: { projectId: question.projectId } });
+
   const row = await c.env.DB.prepare("SELECT * FROM questions WHERE id = ?").bind(question.id).first();
   return ok(c, mapQuestion(row as never));
 });
@@ -140,6 +150,13 @@ questionRoutes.delete("/questions/:id", async (c) => {
     c.env.DB.prepare("UPDATE questions SET position = ?, updated_at = ? WHERE id = ?").bind(i, now, r.id),
   );
   if (statements.length > 0) await c.env.DB.batch(statements);
+  await logAudit(c.env, {
+    userId: user.id,
+    action: "delete",
+    entityType: "question",
+    entityId: question.id,
+    metadata: { projectId: question.projectId, title: question.title },
+  });
   return ok(c, { deleted: true });
 });
 
@@ -172,6 +189,14 @@ questionRoutes.post("/questions/:id/duplicate", async (c) => {
       now,
     )
     .run();
+
+  await logAudit(c.env, {
+    userId: user.id,
+    action: "duplicate",
+    entityType: "question",
+    entityId: id,
+    metadata: { projectId: question.projectId, sourceQuestionId: question.id },
+  });
 
   const row = await c.env.DB.prepare("SELECT * FROM questions WHERE id = ?").bind(id).first();
   return ok(c, mapQuestion(row as never), 201);

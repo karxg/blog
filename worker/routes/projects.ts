@@ -7,6 +7,7 @@ import { slugify } from "@shared/utils";
 import { mapProject, mapQuestion, DEFAULT_THEME, DEFAULT_SETTINGS } from "../lib/mappers";
 import { getOwnedProjectOrThrow } from "../lib/projectAccess";
 import { requireAuth } from "../middleware/requireAuth";
+import { logAudit } from "../lib/audit";
 
 export const projectRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 projectRoutes.use("*", requireAuth);
@@ -68,6 +69,8 @@ projectRoutes.post("/", async (c) => {
     .bind(id, user.id, parsed.data.name, parsed.data.name, slug, JSON.stringify(DEFAULT_THEME), JSON.stringify(DEFAULT_SETTINGS), now, now)
     .run();
 
+  await logAudit(c.env, { userId: user.id, action: "create", entityType: "project", entityId: id, metadata: { name: parsed.data.name } });
+
   const row = await c.env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(id).first();
   return ok(c, mapProject(row as never), 201);
 });
@@ -116,6 +119,8 @@ projectRoutes.patch("/:id", async (c) => {
     )
     .run();
 
+  await logAudit(c.env, { userId: user.id, action: "update", entityType: "project", entityId: project.id });
+
   const row = await c.env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(project.id).first();
   return ok(c, mapProject(row as never));
 });
@@ -133,12 +138,7 @@ projectRoutes.delete("/:id", async (c) => {
     c.env.DB.prepare("DELETE FROM questions WHERE project_id = ?").bind(project.id),
     c.env.DB.prepare("DELETE FROM projects WHERE id = ?").bind(project.id),
   ]);
-  await c.env.DB.prepare(
-    "INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id) VALUES (?, ?, 'delete', 'project', ?)",
-  )
-    .bind(newId("log"), user.id, project.id)
-    .run()
-    .catch(() => {});
+  await logAudit(c.env, { userId: user.id, action: "delete", entityType: "project", entityId: project.id, metadata: { name: project.name } });
   return ok(c, { deleted: true });
 });
 
@@ -158,6 +158,14 @@ async function setStatus(
   )
     .bind(...(publishedAt ? [nextStatus, nowIso(), publishedAt, project.id] : [nextStatus, nowIso(), project.id]))
     .run();
+  const STATUS_TO_ACTION = { published: "publish", paused: "pause", archived: "archive" } as const;
+  await logAudit(c.env, {
+    userId: user.id,
+    action: STATUS_TO_ACTION[nextStatus as keyof typeof STATUS_TO_ACTION],
+    entityType: "project",
+    entityId: project.id,
+    metadata: { from: project.status, to: nextStatus },
+  });
   const row = await c.env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(project.id).first();
   return ok(c, mapProject(row as never));
 }
@@ -217,6 +225,14 @@ projectRoutes.post("/:id/duplicate", async (c) => {
     ),
   );
   if (statements.length > 0) await c.env.DB.batch(statements);
+
+  await logAudit(c.env, {
+    userId: user.id,
+    action: "duplicate",
+    entityType: "project",
+    entityId: newProjectId,
+    metadata: { sourceProjectId: project.id },
+  });
 
   const row = await c.env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(newProjectId).first();
   return ok(c, mapProject(row as never), 201);

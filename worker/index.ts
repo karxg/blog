@@ -8,6 +8,7 @@ import { responseRoutes } from "./routes/responses";
 import { analyticsRoutes } from "./routes/analytics";
 import { exportRoutes } from "./routes/export";
 import { publicRoutes } from "./routes/public";
+import { auditRoutes } from "./routes/audit";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -30,6 +31,7 @@ app.route("/api", questionRoutes); // exposes /api/projects/:id/questions* and /
 app.route("/api", responseRoutes); // exposes /api/projects/:id/responses and /api/responses/:id
 app.route("/api", analyticsRoutes); // exposes /api/projects/:id/analytics and /api/analytics/overview
 app.route("/api", exportRoutes); // exposes /api/projects/:id/export.csv
+app.route("/api", auditRoutes); // exposes /api/audit-logs
 app.route("/api/public", publicRoutes);
 
 app.notFound((c) => {

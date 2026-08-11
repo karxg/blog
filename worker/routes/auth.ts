@@ -6,6 +6,7 @@ import { verifyPassword } from "../lib/password";
 import { createSession, destroySession, getSessionUser } from "../lib/auth";
 import { checkRateLimit } from "../lib/rateLimit";
 import { requireAuth } from "../middleware/requireAuth";
+import { logAudit } from "../lib/audit";
 
 export const authRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -25,28 +26,20 @@ authRoutes.post("/login", async (c) => {
   // Constant-shape response whether the user exists or not, to avoid leaking which emails are registered.
   const validPassword = user ? await verifyPassword(parsed.data.password, user.password_hash) : false;
   if (!user || !validPassword) {
-    await c.env.DB.prepare(
-      "INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id) VALUES (?, NULL, 'login_failed', 'user', ?)",
-    )
-      .bind(crypto.randomUUID(), parsed.data.email.toLowerCase())
-      .run()
-      .catch(() => {});
+    await logAudit(c.env, { userId: null, action: "login_failed", entityType: "user", entityId: parsed.data.email.toLowerCase() });
     return fail(c, 401, "INVALID_CREDENTIALS", "Incorrect email or password.");
   }
 
   await createSession(c, c.env, user.id);
-  await c.env.DB.prepare(
-    "INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id) VALUES (?, ?, 'login', 'user', ?)",
-  )
-    .bind(crypto.randomUUID(), user.id, user.id)
-    .run()
-    .catch(() => {});
+  await logAudit(c.env, { userId: user.id, action: "login", entityType: "user", entityId: user.id });
 
   return ok(c, { id: user.id, email: user.email, name: user.name, role: user.role });
 });
 
 authRoutes.post("/logout", requireAuth, async (c) => {
+  const user = c.get("user")!;
   await destroySession(c, c.env);
+  await logAudit(c.env, { userId: user.id, action: "logout", entityType: "user", entityId: user.id });
   return ok(c, { loggedOut: true });
 });
 

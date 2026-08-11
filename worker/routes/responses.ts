@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import type { Env, AppVariables } from "../types";
 import { ok, ApiHttpError } from "../lib/http";
-import { newId } from "../lib/ids";
 import { mapAnswer, mapResponse } from "../lib/mappers";
 import { getOwnedProjectOrThrow } from "../lib/projectAccess";
 import { requireAuth } from "../middleware/requireAuth";
+import { logAudit } from "../lib/audit";
 
 export const responseRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 // Scoped (not "*") — mounted at bare "/api"; "*" would expand to "/api/*" and
@@ -83,11 +83,6 @@ responseRoutes.delete("/responses/:id", async (c) => {
     c.env.DB.prepare("DELETE FROM answers WHERE response_id = ?").bind(response.id),
     c.env.DB.prepare("DELETE FROM responses WHERE id = ?").bind(response.id),
   ]);
-  await c.env.DB.prepare(
-    "INSERT INTO audit_logs (id, user_id, action, entity_type, entity_id) VALUES (?, ?, 'delete', 'response', ?)",
-  )
-    .bind(newId("log"), user.id, response.id)
-    .run()
-    .catch(() => {});
+  await logAudit(c.env, { userId: user.id, action: "delete", entityType: "response", entityId: response.id, metadata: { projectId: response.projectId } });
   return ok(c, { deleted: true });
 });
