@@ -84,10 +84,24 @@ export const submitAnswerSchema = z.object({
   turnstileToken: z.string().max(4000).optional(),
 });
 
+/** Hidden-field / UTM capture allowlist — anything else is silently dropped server-side, never rejected
+ * (a malformed metadata blob should never block a respondent from starting the form). */
+export const METADATA_KEY_PATTERN = /^(utm_[a-z_]+|hidden_[a-zA-Z0-9_]+)$/;
+
 export const startResponseSchema = z.object({
   turnstileToken: z.string().max(4000).optional(),
   website: z.string().max(0).optional(),
+  metadata: z.record(z.string(), z.string().max(500)).optional(),
 });
+
+/** Keep only allowlisted keys, capped, so a crafted request can't smuggle an unbounded blob into metadata_json. */
+export function sanitizeMetadata(metadata: Record<string, string> | undefined): Record<string, string> | null {
+  if (!metadata) return null;
+  const entries = Object.entries(metadata)
+    .filter(([key]) => METADATA_KEY_PATTERN.test(key))
+    .slice(0, 20);
+  return entries.length > 0 ? Object.fromEntries(entries) : null;
+}
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;

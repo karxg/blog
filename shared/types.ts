@@ -149,7 +149,19 @@ export interface ProjectSettings {
   collectEmail: boolean;
   turnstileEnabled: boolean;
   estimatedMinutes: number | null;
+  /** Redirect the respondent here after a short delay once they've submitted. */
+  redirectUrl: string | null;
+  /** Stop accepting new responses once this many have been collected. */
+  maxResponses: number | null;
+  /** ISO timestamps — the form is only open for responses between these (either/both optional). */
+  opensAt: string | null;
+  closesAt: string | null;
+  /** Hide the "Powered by Feedback" footer on the respondent-facing form. */
+  hidePoweredBy: boolean;
 }
+
+/** Reasons the public /f/:slug form can be unavailable, beyond the stored ProjectStatus. */
+export type PublicAvailability = ProjectStatus | "not_open_yet" | "closed_by_schedule" | "quota_reached";
 
 export interface Project {
   id: string;
@@ -210,7 +222,17 @@ export interface PublicProject {
   theme: ThemeConfig;
   settings: Pick<
     ProjectSettings,
-    "showProgress" | "allowBack" | "autoAdvance" | "showQuestionNumbers" | "estimatedMinutes" | "turnstileEnabled"
+    | "showProgress"
+    | "allowBack"
+    | "autoAdvance"
+    | "showQuestionNumbers"
+    | "estimatedMinutes"
+    | "turnstileEnabled"
+    | "redirectUrl"
+    | "hidePoweredBy"
+    | "completionMessage"
+    | "completionSubMessage"
+    | "allowAnotherResponse"
   >;
   questions: Array<Pick<Question, "id" | "type" | "title" | "description" | "required" | "position" | "config" | "logic">>;
 }

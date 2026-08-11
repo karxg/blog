@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import type { PublicProject, ProjectStatus } from "@shared/types";
+import type { PublicProject, PublicAvailability } from "@shared/types";
 import { api, ApiClientError } from "@/lib/api/client";
 import { themeToCssVars } from "@/lib/theme";
 import { FeedbackExperience } from "@/components/feedback/FeedbackExperience";
 import { UnavailableScreen } from "@/components/feedback/UnavailableScreen";
 import { PageLoading } from "@/components/ui/PageLoading";
 
-const UNAVAILABLE_MESSAGES: Record<ProjectStatus, string> = {
+const UNAVAILABLE_MESSAGES: Record<Exclude<PublicAvailability, "published">, string> = {
   draft: "This feedback form isn't available yet.",
   paused: "This feedback form is temporarily closed.",
   archived: "This feedback form is no longer accepting responses.",
-  published: "",
+  not_open_yet: "This feedback form isn't open yet.",
+  closed_by_schedule: "This feedback form has closed.",
+  quota_reached: "This feedback form has reached its response limit.",
 };
 
 export default function FeedbackPage() {
@@ -26,13 +28,14 @@ export default function FeedbackPage() {
     if (!slug) return;
     let cancelled = false;
     api
-      .get<{ status: ProjectStatus; project: PublicProject | null }>(`/api/public/projects/${slug}`)
+      .get<{ status: PublicAvailability; project: PublicProject | null }>(`/api/public/projects/${slug}`)
       .then((res) => {
         if (cancelled) return;
         if (res.status === "published" && res.project) {
           setState({ kind: "ready", project: res.project });
         } else {
-          setState({ kind: "unavailable", message: UNAVAILABLE_MESSAGES[res.status] || "This form isn't available." });
+          const message = UNAVAILABLE_MESSAGES[res.status as Exclude<PublicAvailability, "published">];
+          setState({ kind: "unavailable", message: message || "This form isn't available." });
         }
       })
       .catch((err) => {

@@ -174,6 +174,19 @@ function ResponseDetailDrawer({ responseId, onClose }: { responseId: string; onC
                 </div>
               </dl>
 
+              {data.response.metadata && Object.keys(data.response.metadata).length > 0 ? (
+                <div className="mb-6">
+                  <p className="mb-2 text-xs font-medium text-text-tertiary">Captured metadata</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(data.response.metadata).map(([key, value]) => (
+                      <span key={key} className="rounded-full bg-surface-hover px-2.5 py-1 text-xs text-text-secondary">
+                        <span className="font-medium text-text-primary">{key}</span>: {String(value)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
               <div className="space-y-4">
                 {data.answers.map((a, i) => {
                   const typeDef = getQuestionTypeDef(a.questionSnapshot.type);

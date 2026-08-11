@@ -21,6 +21,12 @@ function toPublicProject(project: Project, questions: Question[]): PublicProject
       showQuestionNumbers: project.settings.showQuestionNumbers,
       estimatedMinutes: project.settings.estimatedMinutes,
       turnstileEnabled: false,
+      // Never actually redirect away from a preview, even if the live project has one configured.
+      redirectUrl: null,
+      hidePoweredBy: project.settings.hidePoweredBy,
+      completionMessage: project.settings.completionMessage,
+      completionSubMessage: project.settings.completionSubMessage,
+      allowAnotherResponse: project.settings.allowAnotherResponse,
     },
     questions: questions
       .sort((a, b) => a.position - b.position)

@@ -5,6 +5,21 @@ import { Toggle } from "@/components/ui/Toggle";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
+/** datetime-local inputs work in the browser's local time with no timezone/seconds — convert to/from stored ISO. */
+function isoToLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function localInputToIso(local: string): string | null {
+  if (!local) return null;
+  const d = new Date(local);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 interface PresetDef {
   id: ThemeConfig["preset"];
   label: string;
@@ -304,6 +319,48 @@ export function ProjectSettingsDrawer({
                   onChange={(e) => setSettings({ ...settings, estimatedMinutes: e.target.value === "" ? null : Number(e.target.value) })}
                 />
               </LabeledField>
+              <LabeledField label="Redirect after submit (optional)">
+                <Input
+                  type="url"
+                  placeholder="https://example.com/thank-you"
+                  value={settings.redirectUrl ?? ""}
+                  onChange={(e) => setSettings({ ...settings, redirectUrl: e.target.value || null })}
+                />
+              </LabeledField>
+
+              <div className="border-t border-border pt-4">
+                <p className="mb-3 text-sm font-medium text-text-primary">Scheduling &amp; limits</p>
+                <div className="grid grid-cols-2 gap-3">
+                  <LabeledField label="Opens">
+                    <Input
+                      type="datetime-local"
+                      value={isoToLocalInput(settings.opensAt)}
+                      onChange={(e) => setSettings({ ...settings, opensAt: localInputToIso(e.target.value) })}
+                    />
+                  </LabeledField>
+                  <LabeledField label="Closes">
+                    <Input
+                      type="datetime-local"
+                      value={isoToLocalInput(settings.closesAt)}
+                      onChange={(e) => setSettings({ ...settings, closesAt: localInputToIso(e.target.value) })}
+                    />
+                  </LabeledField>
+                </div>
+                <div className="mt-3">
+                  <LabeledField label="Max responses (optional)">
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder="Unlimited"
+                      value={settings.maxResponses ?? ""}
+                      onChange={(e) => setSettings({ ...settings, maxResponses: e.target.value === "" ? null : Number(e.target.value) })}
+                    />
+                  </LabeledField>
+                </div>
+                <p className="mt-2 text-xs text-text-tertiary">
+                  Anyone already partway through when a limit or close time hits is still allowed to finish.
+                </p>
+              </div>
             </div>
           )}
 

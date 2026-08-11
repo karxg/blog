@@ -24,6 +24,11 @@ export const DEFAULT_SETTINGS: ProjectSettings = {
   collectEmail: false,
   turnstileEnabled: false,
   estimatedMinutes: null,
+  redirectUrl: null,
+  maxResponses: null,
+  opensAt: null,
+  closesAt: null,
+  hidePoweredBy: false,
 };
 
 interface ProjectRow {

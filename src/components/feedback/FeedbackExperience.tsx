@@ -12,6 +12,7 @@ import { ConnectionBanner } from "./ConnectionBanner";
 import { getQuestionInputComponent } from "./QuestionRenderer";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
+import { captureUrlMetadata } from "@/lib/metadata";
 
 interface FeedbackExperienceProps {
   project: PublicProject;
@@ -99,8 +100,10 @@ export function FeedbackExperience({ project, mode = "live" }: FeedbackExperienc
     setStarting(true);
     try {
       if (mode === "live") {
+        const metadata = captureUrlMetadata(window.location.search);
         const res = await api.post<{ responseId: string; resumed: boolean; alreadyCompleted?: boolean; answers: AnswerLookup }>(
           `/api/public/projects/${project.slug}/start`,
+          metadata ? { metadata } : undefined,
         );
         setResponseId(res.responseId);
         if (res.alreadyCompleted) {
@@ -138,6 +141,14 @@ export function FeedbackExperience({ project, mode = "live" }: FeedbackExperienc
     },
     [question, queueSave],
   );
+
+  const handleRestart = useCallback(() => {
+    setAnswers({});
+    setResponseId(null);
+    setCurrentId(project.questions[0]?.id ?? null);
+    setSubmitError(null);
+    setPhase("welcome");
+  }, [project.questions]);
 
   const goTo = useCallback((nextId: string | null) => {
     setFieldError(null);
@@ -244,9 +255,11 @@ export function FeedbackExperience({ project, mode = "live" }: FeedbackExperienc
   if (phase === "completed") {
     return (
       <CompletionScreen
-        message="That's a wrap."
-        subMessage="Thanks for taking the time to help us improve."
-        allowAnotherResponse={false}
+        message={project.settings.completionMessage}
+        subMessage={project.settings.completionSubMessage}
+        allowAnotherResponse={project.settings.allowAnotherResponse}
+        onRestart={handleRestart}
+        redirectUrl={mode === "live" ? project.settings.redirectUrl : null}
       />
     );
   }

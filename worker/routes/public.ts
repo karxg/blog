@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import type { Env, AppVariables } from "../types";
 import type { PublicProject } from "@shared/types";
-import { submitAnswerSchema, startResponseSchema } from "@shared/validation";
+import { submitAnswerSchema, startResponseSchema, sanitizeMetadata } from "@shared/validation";
 import { getQuestionTypeDef } from "@shared/questionTypes";
 import { visibleQuestions } from "@shared/logic";
 import { ok, fail, MESSAGES } from "../lib/http";
@@ -10,6 +10,7 @@ import { mapProject, mapQuestion, mapResponse, mapAnswer } from "../lib/mappers"
 import { getOrCreateRespondentSessionId } from "../lib/respondentSession";
 import { checkRateLimit } from "../lib/rateLimit";
 import { verifyTurnstile } from "../lib/turnstile";
+import { checkScheduleAndQuota } from "../lib/availability";
 
 export const publicRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -22,6 +23,11 @@ publicRoutes.get("/projects/:slug", async (c) => {
 
   if (project.status !== "published") {
     return ok(c, { status: project.status, project: null });
+  }
+
+  const availability = await checkScheduleAndQuota(c.env, project);
+  if (!availability.available) {
+    return ok(c, { status: availability.reason, project: null });
   }
 
   const questionsRes = await c.env.DB.prepare("SELECT * FROM questions WHERE project_id = ? ORDER BY position ASC")
@@ -42,6 +48,11 @@ publicRoutes.get("/projects/:slug", async (c) => {
       showQuestionNumbers: project.settings.showQuestionNumbers,
       estimatedMinutes: project.settings.estimatedMinutes,
       turnstileEnabled: project.settings.turnstileEnabled,
+      redirectUrl: project.settings.redirectUrl,
+      hidePoweredBy: project.settings.hidePoweredBy,
+      completionMessage: project.settings.completionMessage,
+      completionSubMessage: project.settings.completionSubMessage,
+      allowAnotherResponse: project.settings.allowAnotherResponse,
     },
     questions: questions.map((q) => ({
       id: q.id,
@@ -120,12 +131,19 @@ publicRoutes.post("/projects/:slug/start", async (c) => {
     return fail(c, 429, "RATE_LIMITED", "You've already submitted feedback here recently.");
   }
 
+  // Only gates a brand-new response — someone already mid-fill (handled above) is always let through to finish.
+  const availability = await checkScheduleAndQuota(c.env, project);
+  if (!availability.available) {
+    return fail(c, 403, "FORM_UNAVAILABLE", availability.message ?? MESSAGES.FORM_UNAVAILABLE_ARCHIVED);
+  }
+
   const id = newId("resp");
   const now = nowIso();
+  const metadata = sanitizeMetadata(parsed.data.metadata);
   await c.env.DB.prepare(
-    "INSERT INTO responses (id, project_id, session_id, status, started_at, last_activity_at) VALUES (?, ?, ?, 'in_progress', ?, ?)",
+    "INSERT INTO responses (id, project_id, session_id, status, started_at, last_activity_at, metadata_json) VALUES (?, ?, ?, 'in_progress', ?, ?, ?)",
   )
-    .bind(id, project.id, sessionId, now, now)
+    .bind(id, project.id, sessionId, now, now, metadata ? JSON.stringify(metadata) : null)
     .run();
 
   return ok(c, { responseId: id, resumed: false, answers: {} }, 201);
