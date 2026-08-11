@@ -9,6 +9,7 @@ import { QuestionProgress } from "./QuestionProgress";
 import { QuestionNavigation } from "./QuestionNavigation";
 import { QuestionCardStack } from "./QuestionCardStack";
 import { ConnectionBanner } from "./ConnectionBanner";
+import { PoweredByBadge } from "./PoweredByBadge";
 import { getQuestionInputComponent } from "./QuestionRenderer";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useAutoAdvance } from "@/hooks/useAutoAdvance";
@@ -238,29 +239,45 @@ export function FeedbackExperience({ project, mode = "live" }: FeedbackExperienc
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, question, handleContinue]);
 
+  const showBadge = !project.settings.hidePoweredBy;
+
   if (phase === "welcome") {
     return (
-      <WelcomeScreen
-        title={project.publicTitle}
-        description={project.publicDescription}
-        questionCount={project.questions.filter((q) => getQuestionTypeDef(q.type).isAnswerable).length}
-        estimatedMinutes={project.settings.estimatedMinutes}
-        onStart={handleStart}
-        loading={starting}
-        buttonStyle={project.theme.buttonStyle}
-      />
+      <>
+        {project.theme.logoUrl ? (
+          <img
+            src={project.theme.logoUrl}
+            alt=""
+            className="mx-auto mt-8 h-10 w-auto object-contain"
+            style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)" }}
+          />
+        ) : null}
+        <WelcomeScreen
+          title={project.publicTitle}
+          description={project.publicDescription}
+          questionCount={project.questions.filter((q) => getQuestionTypeDef(q.type).isAnswerable).length}
+          estimatedMinutes={project.settings.estimatedMinutes}
+          onStart={handleStart}
+          loading={starting}
+          buttonStyle={project.theme.buttonStyle}
+        />
+        {showBadge ? <PoweredByBadge /> : null}
+      </>
     );
   }
 
   if (phase === "completed") {
     return (
-      <CompletionScreen
-        message={project.settings.completionMessage}
-        subMessage={project.settings.completionSubMessage}
-        allowAnotherResponse={project.settings.allowAnotherResponse}
-        onRestart={handleRestart}
-        redirectUrl={mode === "live" ? project.settings.redirectUrl : null}
-      />
+      <>
+        <CompletionScreen
+          message={project.settings.completionMessage}
+          subMessage={project.settings.completionSubMessage}
+          allowAnotherResponse={project.settings.allowAnotherResponse}
+          onRestart={handleRestart}
+          redirectUrl={mode === "live" ? project.settings.redirectUrl : null}
+        />
+        {showBadge ? <PoweredByBadge /> : null}
+      </>
     );
   }
 
@@ -331,6 +348,7 @@ export function FeedbackExperience({ project, mode = "live" }: FeedbackExperienc
       </div>
 
       {!online ? <ConnectionBanner kind="offline" /> : hasSaveError ? <ConnectionBanner kind="save-error" /> : null}
+      {showBadge ? <PoweredByBadge /> : null}
     </div>
   );
 }

@@ -296,12 +296,26 @@ export function ProjectSettingsDrawer({
                   <option value="none">None</option>
                 </select>
               </LabeledField>
+
+              <LabeledField label="Logo URL (optional)">
+                <Input
+                  type="url"
+                  placeholder="https://example.com/logo.png"
+                  value={theme.logoUrl ?? ""}
+                  onChange={(e) => setTheme({ ...theme, logoUrl: e.target.value || undefined })}
+                />
+              </LabeledField>
             </>
           )}
 
           {tab === "behavior" && (
             <div className="space-y-4">
               <ToggleRow label="Show progress" checked={settings.showProgress} onChange={(v) => setSettings({ ...settings, showProgress: v })} />
+              <ToggleRow
+                label="Hide 'Powered by Feedback' badge"
+                checked={settings.hidePoweredBy}
+                onChange={(v) => setSettings({ ...settings, hidePoweredBy: v })}
+              />
               <ToggleRow label="Allow back navigation" checked={settings.allowBack} onChange={(v) => setSettings({ ...settings, allowBack: v })} />
               <ToggleRow label="Auto-advance after selection" checked={settings.autoAdvance} onChange={(v) => setSettings({ ...settings, autoAdvance: v })} />
               <ToggleRow label="Show question numbers" checked={settings.showQuestionNumbers} onChange={(v) => setSettings({ ...settings, showQuestionNumbers: v })} />
