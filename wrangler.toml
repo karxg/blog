@@ -40,3 +40,4 @@ enabled = true
 "@shared/stats" = "./shared/stats.ts"
 "@shared/utils" = "./shared/utils.ts"
 "@shared/analytics" = "./shared/analytics.ts"
+"@shared/templates" = "./shared/templates.ts"

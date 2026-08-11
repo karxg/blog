@@ -45,6 +45,7 @@ export const questionLogicSchema = z.object({
 
 export const createProjectSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(120, "Name is too long."),
+  templateId: z.string().max(60).optional(),
 });
 
 export const updateProjectSchema = z.object({

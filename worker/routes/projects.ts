@@ -4,6 +4,8 @@ import type { Env, AppVariables } from "../types";
 import { ok, fail } from "../lib/http";
 import { newId, nowIso } from "../lib/ids";
 import { slugify } from "@shared/utils";
+import { getTemplate } from "@shared/templates";
+import { getQuestionTypeDef } from "@shared/questionTypes";
 import { mapProject, mapQuestion, DEFAULT_THEME, DEFAULT_SETTINGS } from "../lib/mappers";
 import { getOwnedProjectOrThrow } from "../lib/projectAccess";
 import { requireAuth } from "../middleware/requireAuth";
@@ -69,7 +71,28 @@ projectRoutes.post("/", async (c) => {
     .bind(id, user.id, parsed.data.name, parsed.data.name, slug, JSON.stringify(DEFAULT_THEME), JSON.stringify(DEFAULT_SETTINGS), now, now)
     .run();
 
-  await logAudit(c.env, { userId: user.id, action: "create", entityType: "project", entityId: id, metadata: { name: parsed.data.name } });
+  if (parsed.data.templateId) {
+    const template = getTemplate(parsed.data.templateId);
+    if (template) {
+      const statements = template.questions.map((tq, position) => {
+        const typeDef = getQuestionTypeDef(tq.type);
+        const config = { ...typeDef.defaultConfig, ...(tq.config ?? {}) };
+        return c.env.DB.prepare(
+          `INSERT INTO questions (id, project_id, position, type, title, description, required, config_json, logic_json, internal_notes, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)`,
+        ).bind(newId("q"), id, position, tq.type, tq.title, tq.description ?? null, tq.required ? 1 : 0, JSON.stringify(config), now, now);
+      });
+      if (statements.length > 0) await c.env.DB.batch(statements);
+    }
+  }
+
+  await logAudit(c.env, {
+    userId: user.id,
+    action: "create",
+    entityType: "project",
+    entityId: id,
+    metadata: { name: parsed.data.name, templateId: parsed.data.templateId ?? null },
+  });
 
   const row = await c.env.DB.prepare("SELECT * FROM projects WHERE id = ?").bind(id).first();
   return ok(c, mapProject(row as never), 201);

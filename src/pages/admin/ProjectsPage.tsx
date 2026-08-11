@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { ProjectWithStats } from "@shared/types";
+import { PROJECT_TEMPLATES } from "@shared/templates";
+import { cn } from "@/lib/utils";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { StatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +16,7 @@ export default function ProjectsPage() {
   const [projects, setProjects] = useState<ProjectWithStats[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
+  const [templateId, setTemplateId] = useState<string | null>(null);
   const [createLoading, setCreateLoading] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<ProjectWithStats | null>(null);
@@ -33,7 +36,10 @@ export default function ProjectsPage() {
     setCreateLoading(true);
     setCreateError(null);
     try {
-      const project = await api.post<ProjectWithStats>("/api/projects", { name: newName.trim() });
+      const project = await api.post<ProjectWithStats>("/api/projects", {
+        name: newName.trim(),
+        templateId: templateId ?? undefined,
+      });
       navigate(`/admin/projects/${project.id}`);
     } catch (err) {
       setCreateError(err instanceof ApiClientError ? err.message : "Couldn't create the project. Please try again.");
@@ -98,26 +104,69 @@ export default function ProjectsPage() {
       </div>
 
       {creating ? (
-        <form onSubmit={handleCreate} className="mb-8 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-5">
-          <div className="min-w-[240px] flex-1">
-            <label htmlFor="project-name" className="mb-1.5 block text-sm font-medium text-text-secondary">
-              Project name
-            </label>
-            <Input
-              id="project-name"
-              autoFocus
-              placeholder="e.g. Workshop Feedback"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-            />
+        <form onSubmit={handleCreate} className="mb-8 space-y-4 rounded-xl border border-border bg-surface p-5">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[240px] flex-1">
+              <label htmlFor="project-name" className="mb-1.5 block text-sm font-medium text-text-secondary">
+                Project name
+              </label>
+              <Input
+                id="project-name"
+                autoFocus
+                placeholder="e.g. Workshop Feedback"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+              />
+            </div>
+            <Button type="submit" loading={createLoading}>
+              Create
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setCreating(false);
+                setTemplateId(null);
+              }}
+            >
+              Cancel
+            </Button>
           </div>
-          <Button type="submit" loading={createLoading}>
-            Create
-          </Button>
-          <Button type="button" variant="ghost" onClick={() => setCreating(false)}>
-            Cancel
-          </Button>
-          {createError ? <p className="w-full text-sm text-danger">{createError}</p> : null}
+
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-text-secondary">Start from a template (optional)</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setTemplateId(null)}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                  templateId === null ? "border-accent bg-accent/[0.08] text-text-primary" : "border-border-strong text-text-secondary hover:bg-surface-hover",
+                )}
+              >
+                Blank
+              </button>
+              {PROJECT_TEMPLATES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTemplateId(t.id)}
+                  title={t.description}
+                  className={cn(
+                    "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                    templateId === t.id ? "border-accent bg-accent/[0.08] text-text-primary" : "border-border-strong text-text-secondary hover:bg-surface-hover",
+                  )}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </div>
+            {templateId ? (
+              <p className="mt-1.5 text-xs text-text-tertiary">{PROJECT_TEMPLATES.find((t) => t.id === templateId)?.description}</p>
+            ) : null}
+          </div>
+
+          {createError ? <p className="text-sm text-danger">{createError}</p> : null}
         </form>
       ) : null}
 
