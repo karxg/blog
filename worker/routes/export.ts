@@ -7,7 +7,9 @@ import { requireAuth } from "../middleware/requireAuth";
 import { toCsv } from "../lib/csv";
 
 export const exportRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
-exportRoutes.use("*", requireAuth);
+// Scoped (not "*") — mounted at bare "/api"; "*" would expand to "/api/*" and
+// shadow the unauthenticated /api/public/* routes too.
+exportRoutes.use("/projects/*", requireAuth);
 
 exportRoutes.get("/projects/:projectId/export.csv", async (c) => {
   const user = c.get("user")!;

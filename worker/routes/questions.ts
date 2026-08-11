@@ -10,7 +10,10 @@ import { getOwnedQuestionOrThrow } from "../lib/questionAccess";
 import { requireAuth } from "../middleware/requireAuth";
 
 export const questionRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
-questionRoutes.use("*", requireAuth);
+// Scoped (not "*") — this router is mounted at bare "/api", and a blanket "*" here
+// would expand to "/api/*" and shadow the unauthenticated /api/public/* routes too.
+questionRoutes.use("/projects/*", requireAuth);
+questionRoutes.use("/questions/*", requireAuth);
 
 questionRoutes.get("/projects/:projectId/questions", async (c) => {
   const user = c.get("user")!;

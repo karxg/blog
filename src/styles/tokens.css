@@ -1,0 +1,83 @@
+/**
+ * Semantic design tokens (PRD section 47). Components should always read
+ * these variables via Tailwind's `bg-background`, `text-text-primary`, etc.
+ * — never hard-code hex colors in component files.
+ *
+ * Light palette lives on bare :root. Dark values are layered on top: once
+ * for the OS-level "system" preference (no explicit choice made), and again
+ * under [data-theme="dark"] so an explicit in-app toggle always wins.
+ */
+:root {
+  --background: #fdfdfc;
+  --surface: #ffffff;
+  --surface-hover: #f5f4f1;
+  --text-primary: #1a1a18;
+  --text-secondary: #63615a;
+  --text-tertiary: #9c9a92;
+  --border: #e6e4de;
+  --border-strong: #d2cfc6;
+  --accent: #1a1a18;
+  --accent-hover: #33322e;
+  --accent-contrast: #fdfdfc;
+  --success: #1f7a4d;
+  --danger: #b3392c;
+  --warning: #a06a1a;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Overridden per-project in the respondent experience (theme.fontPairing) so
+     each questionnaire can carry its own typographic personality instead of
+     every form looking like the same template (PRD: "unique style"). */
+  --font-heading: "Inter var", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter var", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Personalization tokens for the respondent experience — set per-project
+     from ThemeConfig (radius/cardStyle/cardColor) so each questionnaire has
+     its own shape language, not just a different accent color. */
+  --card-radius: 24px;
+  --control-radius: 12px;
+  --card-color: var(--surface);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #131311;
+    --surface: #1b1a17;
+    --surface-hover: #232220;
+    --text-primary: #f3f2ee;
+    --text-secondary: #a8a59c;
+    --text-tertiary: #726f66;
+    --border: #2c2a26;
+    --border-strong: #3c3934;
+    --accent: #f3f2ee;
+    --accent-hover: #d8d6cf;
+    --accent-contrast: #131311;
+    --success: #4fbf87;
+    --danger: #e08472;
+    --warning: #d9a94f;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: #131311;
+  --surface: #1b1a17;
+  --surface-hover: #232220;
+  --text-primary: #f3f2ee;
+  --text-secondary: #a8a59c;
+  --text-tertiary: #726f66;
+  --border: #2c2a26;
+  --border-strong: #3c3934;
+  --accent: #f3f2ee;
+  --accent-hover: #d8d6cf;
+  --accent-contrast: #131311;
+  --success: #4fbf87;
+  --danger: #e08472;
+  --warning: #d9a94f;
+  color-scheme: dark;
+}

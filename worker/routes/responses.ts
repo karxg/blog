@@ -7,7 +7,10 @@ import { getOwnedProjectOrThrow } from "../lib/projectAccess";
 import { requireAuth } from "../middleware/requireAuth";
 
 export const responseRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
-responseRoutes.use("*", requireAuth);
+// Scoped (not "*") — mounted at bare "/api"; "*" would expand to "/api/*" and
+// shadow the unauthenticated /api/public/* routes too.
+responseRoutes.use("/projects/*", requireAuth);
+responseRoutes.use("/responses/*", requireAuth);
 
 responseRoutes.get("/projects/:projectId/responses", async (c) => {
   const user = c.get("user")!;

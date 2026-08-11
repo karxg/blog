@@ -6,7 +6,10 @@ import { requireAuth } from "../middleware/requireAuth";
 import { computeProjectAnalytics } from "../lib/analyticsCompute";
 
 export const analyticsRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
-analyticsRoutes.use("*", requireAuth);
+// Scoped (not "*") — mounted at bare "/api"; "*" would expand to "/api/*" and
+// shadow the unauthenticated /api/public/* routes too.
+analyticsRoutes.use("/projects/*", requireAuth);
+analyticsRoutes.use("/analytics/*", requireAuth);
 
 analyticsRoutes.get("/projects/:projectId/analytics", async (c) => {
   const user = c.get("user")!;
