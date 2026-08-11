@@ -1,0 +1,42 @@
+name = "feedback-tool"
+main = "worker/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Serves the built SPA (dist/) for anything that isn't /api/*.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# Only /api/* is routed through the Worker; everything else is served
+# directly from static assets (fast path). worker/index.ts's notFound
+# handler is a defensive fallback that also forwards to ASSETS.
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "feedback-db"
+# Replace with the id printed by `wrangler d1 create feedback-db`.
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+# Non-secret config. Secrets (SESSION_SECRET, TURNSTILE_SECRET_KEY) are set with
+# `wrangler secret put <NAME>` and must never be committed here.
+ENVIRONMENT = "development"
+TURNSTILE_SITE_KEY = ""
+
+[observability]
+enabled = true
+
+# esbuild (used by wrangler) doesn't read tsconfig "paths" — mirror the
+# @shared/* alias from tsconfig.worker.json explicitly here so the Worker
+# build can resolve the same shared modules the frontend uses.
+[alias]
+"@shared/types" = "./shared/types.ts"
+"@shared/questionTypes" = "./shared/questionTypes.ts"
+"@shared/validation" = "./shared/validation.ts"
+"@shared/logic" = "./shared/logic.ts"
+"@shared/stats" = "./shared/stats.ts"
+"@shared/utils" = "./shared/utils.ts"
+"@shared/analytics" = "./shared/analytics.ts"
