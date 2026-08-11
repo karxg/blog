@@ -114,3 +114,59 @@ describe("statement question", () => {
     expect(def.validate(undefined, {}, true).valid).toBe(true);
   });
 });
+
+describe("ranking question", () => {
+  const def = getQuestionTypeDef("ranking");
+  const config = { options: [{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C" }] };
+
+  it("rejects an empty value when required", () => {
+    expect(def.validate(undefined, config, true).valid).toBe(false);
+  });
+
+  it("accepts an empty value when optional", () => {
+    expect(def.validate(undefined, config, false).valid).toBe(true);
+  });
+
+  it("rejects a partial ranking (missing an option)", () => {
+    expect(def.validate(["a", "b"], config, true).valid).toBe(false);
+  });
+
+  it("rejects a ranking with an unknown option id", () => {
+    expect(def.validate(["a", "b", "z"], config, true).valid).toBe(false);
+  });
+
+  it("rejects a ranking with a duplicate option id", () => {
+    expect(def.validate(["a", "a", "b"], config, true).valid).toBe(false);
+  });
+
+  it("accepts a full permutation in any order", () => {
+    expect(def.validate(["c", "a", "b"], config, true).valid).toBe(true);
+  });
+
+  it("serializes to value_json as the ordered array", () => {
+    expect(def.serialize(["c", "a", "b"])).toEqual({ valueText: null, valueNumber: null, valueJson: ["c", "a", "b"] });
+  });
+
+  it("displays as a numbered, labeled list in order", () => {
+    expect(def.display({ valueText: null, valueNumber: null, valueJson: ["b", "a"] }, config)).toBe("1. B, 2. A");
+  });
+});
+
+describe("phone question", () => {
+  const def = getQuestionTypeDef("phone");
+
+  it("accepts common phone formats", () => {
+    expect(def.validate("+1 (555) 123-4567", {}, true).valid).toBe(true);
+    expect(def.validate("555-123-4567", {}, true).valid).toBe(true);
+  });
+
+  it("rejects letters or garbage input", () => {
+    expect(def.validate("not-a-phone-number", {}, true).valid).toBe(false);
+    expect(def.validate("abc", {}, true).valid).toBe(false);
+  });
+
+  it("rejects an empty value when required, accepts when optional", () => {
+    expect(def.validate("", {}, true).valid).toBe(false);
+    expect(def.validate("", {}, false).valid).toBe(true);
+  });
+});

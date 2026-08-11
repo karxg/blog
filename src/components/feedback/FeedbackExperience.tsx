@@ -339,7 +339,7 @@ export function FeedbackExperience({ project, mode = "live" }: FeedbackExperienc
               onContinue={handleContinue}
               canGoBack={project.settings.allowBack && currentIndex > 0}
               isLast={isLast}
-              showEnterHint={typeDef.type === "short_text" || typeDef.type === "long_text" || typeDef.type === "email" || typeDef.type === "number" || typeDef.type === "date" || typeDef.type === "statement" || typeDef.type === "slider"}
+              showEnterHint={typeDef.type === "short_text" || typeDef.type === "long_text" || typeDef.type === "email" || typeDef.type === "number" || typeDef.type === "date" || typeDef.type === "statement" || typeDef.type === "slider" || typeDef.type === "phone" || typeDef.type === "ranking"}
               disabled={phase === "submitting"}
               buttonStyle={project.theme.buttonStyle}
             />

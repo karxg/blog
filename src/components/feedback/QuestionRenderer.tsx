@@ -11,6 +11,8 @@ import { NumberQuestion } from "./question-types/NumberQuestion";
 import { SliderQuestion } from "./question-types/SliderQuestion";
 import { DateQuestion } from "./question-types/DateQuestion";
 import { StatementQuestion } from "./question-types/StatementQuestion";
+import { RankingQuestion } from "./question-types/RankingQuestion";
+import { PhoneQuestion } from "./question-types/PhoneQuestion";
 
 /**
  * One registry entry per question type. Adding a new type later means adding
@@ -30,6 +32,8 @@ const REGISTRY: Record<QuestionType, AnyQuestionInput> = {
   slider: SliderQuestion as unknown as AnyQuestionInput,
   date: DateQuestion as unknown as AnyQuestionInput,
   statement: StatementQuestion as unknown as AnyQuestionInput,
+  ranking: RankingQuestion as unknown as AnyQuestionInput,
+  phone: PhoneQuestion as unknown as AnyQuestionInput,
 };
 
 export function getQuestionInputComponent(type: QuestionType) {

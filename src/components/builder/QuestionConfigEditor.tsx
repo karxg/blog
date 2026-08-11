@@ -64,19 +64,50 @@ function RatingConfigFields({ config, onChange }: ConfigEditorProps) {
   );
 }
 
+/** Shared by any question type whose config is `{ options: ChoiceOption[] }` (multiple_choice, ranking). */
+function OptionsListEditor({
+  options,
+  onChange,
+}: {
+  options: { id: string; label: string }[];
+  onChange: (options: { id: string; label: string }[]) => void;
+}) {
+  function updateOption(id: string, label: string) {
+    onChange(options.map((o) => (o.id === id ? { ...o, label } : o)));
+  }
+  function addOption() {
+    onChange([...options, { id: newId("opt"), label: `Option ${options.length + 1}` }]);
+  }
+  function removeOption(id: string) {
+    onChange(options.filter((o) => o.id !== id));
+  }
+
+  return (
+    <Field label="Options">
+      <div className="space-y-2">
+        {options.map((opt) => (
+          <div key={opt.id} className="flex items-center gap-2">
+            <Input value={opt.label} onChange={(e) => updateOption(opt.id, e.target.value)} className="h-9" />
+            <button
+              onClick={() => removeOption(opt.id)}
+              aria-label="Remove option"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-danger"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+        <button onClick={addOption} className="text-sm font-medium text-accent hover:underline">
+          + Add option
+        </button>
+      </div>
+    </Field>
+  );
+}
+
 function ChoiceConfigFields({ config, onChange }: ConfigEditorProps) {
   const options = (config.options as { id: string; label: string }[] | undefined) ?? [];
   const allowMultiple = Boolean(config.allowMultiple);
-
-  function updateOption(id: string, label: string) {
-    onChange({ ...config, options: options.map((o) => (o.id === id ? { ...o, label } : o)) });
-  }
-  function addOption() {
-    onChange({ ...config, options: [...options, { id: newId("opt"), label: `Option ${options.length + 1}` }] });
-  }
-  function removeOption(id: string) {
-    onChange({ ...config, options: options.filter((o) => o.id !== id) });
-  }
 
   return (
     <div className="space-y-4">
@@ -84,25 +115,17 @@ function ChoiceConfigFields({ config, onChange }: ConfigEditorProps) {
         <span className="text-xs font-medium text-text-secondary">Allow multiple selections</span>
         <Toggle checked={allowMultiple} onChange={(v) => onChange({ ...config, allowMultiple: v })} />
       </div>
-      <Field label="Options">
-        <div className="space-y-2">
-          {options.map((opt) => (
-            <div key={opt.id} className="flex items-center gap-2">
-              <Input value={opt.label} onChange={(e) => updateOption(opt.id, e.target.value)} className="h-9" />
-              <button
-                onClick={() => removeOption(opt.id)}
-                aria-label="Remove option"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-hover hover:text-danger"
-              >
-                ✕
-              </button>
-            </div>
-          ))}
-          <button onClick={addOption} className="text-sm font-medium text-accent hover:underline">
-            + Add option
-          </button>
-        </div>
-      </Field>
+      <OptionsListEditor options={options} onChange={(next) => onChange({ ...config, options: next })} />
+    </div>
+  );
+}
+
+function RankingConfigFields({ config, onChange }: ConfigEditorProps) {
+  const options = (config.options as { id: string; label: string }[] | undefined) ?? [];
+  return (
+    <div className="space-y-4">
+      <OptionsListEditor options={options} onChange={(next) => onChange({ ...config, options: next })} />
+      <p className="text-xs text-text-tertiary">Respondents will reorder these into their preferred ranking using up/down controls.</p>
     </div>
   );
 }
@@ -156,6 +179,7 @@ function NumberConfigFields({ config, onChange }: ConfigEditorProps) {
 const CONFIG_EDITORS: Partial<Record<QuestionType, (props: ConfigEditorProps) => React.ReactElement>> = {
   rating: RatingConfigFields,
   multiple_choice: ChoiceConfigFields,
+  ranking: RankingConfigFields,
   slider: SliderConfigFields,
   short_text: TextConfigFields,
   long_text: TextConfigFields,

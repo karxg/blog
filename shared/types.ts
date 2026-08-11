@@ -16,7 +16,9 @@ export type QuestionType =
   | "number"
   | "slider"
   | "date"
-  | "statement";
+  | "statement"
+  | "ranking"
+  | "phone";
 
 export type ResponseStatus = "in_progress" | "completed" | "abandoned";
 
@@ -30,6 +32,10 @@ export interface RatingConfig {
 export interface ChoiceOption {
   id: string;
   label: string;
+}
+
+export interface RankingConfig {
+  options: ChoiceOption[];
 }
 
 export interface MultipleChoiceConfig {
@@ -83,7 +89,9 @@ export type QuestionConfig =
   | ({ type: "number" } & NumberConfig)
   | ({ type: "slider" } & SliderConfig)
   | ({ type: "date" } & DateConfig)
-  | ({ type: "statement" } & StatementConfig);
+  | ({ type: "statement" } & StatementConfig)
+  | ({ type: "ranking" } & RankingConfig)
+  | ({ type: "phone" } & Record<string, never>);
 
 /** `If answer to <questionId> <operator> <value> -> show this question` */
 export interface LogicRule {

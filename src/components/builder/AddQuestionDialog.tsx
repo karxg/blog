@@ -14,6 +14,8 @@ const TYPE_ICONS: Record<QuestionType, string> = {
   slider: "—○—",
   date: "📅",
   statement: "ℹ",
+  ranking: "1-2-3",
+  phone: "☎",
 };
 
 export function AddQuestionDialog({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (type: QuestionType) => void }) {

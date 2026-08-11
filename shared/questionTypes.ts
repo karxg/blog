@@ -253,6 +253,59 @@ const statementType: QuestionTypeDef = {
   },
 };
 
+const rankingType: QuestionTypeDef = {
+  type: "ranking",
+  label: "Ranking",
+  isAnswerable: true,
+  defaultConfig: { options: [{ id: "opt_1", label: "Option 1" }, { id: "opt_2", label: "Option 2" }, { id: "opt_3", label: "Option 3" }] },
+  validate(rawValue, config, required) {
+    const options = ((config as { options?: { id: string }[] }).options ?? []).map((o) => o.id);
+    if (isEmpty(rawValue) || (Array.isArray(rawValue) && rawValue.length === 0)) {
+      return required ? { valid: false, message: "Please rank the options." } : { valid: true };
+    }
+    if (!Array.isArray(rawValue)) return { valid: false, message: "Invalid ranking." };
+    const submitted = rawValue.map(String);
+    // Must be a full permutation of the configured options — no partial rankings, no unknown ids.
+    if (submitted.length !== options.length || new Set(submitted).size !== options.length) {
+      return { valid: false, message: "Please rank every option." };
+    }
+    if (submitted.some((id) => !options.includes(id))) return { valid: false, message: "Invalid ranking." };
+    return { valid: true };
+  },
+  serialize(rawValue) {
+    return { valueText: null, valueNumber: null, valueJson: Array.isArray(rawValue) ? rawValue : null };
+  },
+  display(answer, config) {
+    const options = (config as { options?: { id: string; label: string }[] }).options ?? [];
+    const labelFor = (id: string) => options.find((o) => o.id === id)?.label ?? id;
+    if (!answer.valueJson || !Array.isArray(answer.valueJson)) return "—";
+    return (answer.valueJson as string[]).map((id, i) => `${i + 1}. ${labelFor(id)}`).join(", ") || "—";
+  },
+};
+
+// Loose on purpose — phone number formats vary hugely by country/locale; this just
+// guards against garbage input, not a strict E.164 parse.
+const PHONE_RE = /^[+()\-.\s0-9]{5,25}$/;
+
+const phoneType: QuestionTypeDef = {
+  type: "phone",
+  label: "Phone",
+  isAnswerable: true,
+  defaultConfig: {},
+  validate(rawValue, _config, required) {
+    const str = isEmpty(rawValue) ? "" : String(rawValue).trim();
+    if (str === "") return required ? { valid: false, message: "Please enter a phone number." } : { valid: true };
+    if (!PHONE_RE.test(str)) return { valid: false, message: "Please enter a valid phone number." };
+    return { valid: true };
+  },
+  serialize(rawValue) {
+    return { valueText: isEmpty(rawValue) ? null : String(rawValue).trim(), valueNumber: null, valueJson: null };
+  },
+  display(answer) {
+    return answer.valueText || "—";
+  },
+};
+
 export const QUESTION_TYPES: Record<QuestionType, QuestionTypeDef> = {
   rating: ratingType,
   multiple_choice: multipleChoiceType,
@@ -265,6 +318,8 @@ export const QUESTION_TYPES: Record<QuestionType, QuestionTypeDef> = {
   slider: sliderType,
   date: dateType,
   statement: statementType,
+  ranking: rankingType,
+  phone: phoneType,
 };
 
 export function getQuestionTypeDef(type: QuestionType): QuestionTypeDef {
@@ -284,5 +339,7 @@ export const QUESTION_TYPE_ORDER: QuestionType[] = [
   "number",
   "slider",
   "date",
+  "ranking",
+  "phone",
   "statement",
 ];

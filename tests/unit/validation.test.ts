@@ -1,5 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { sanitizeMetadata } from "@shared/validation";
+import { sanitizeMetadata, questionTypeSchema } from "@shared/validation";
+import { QUESTION_TYPES } from "@shared/questionTypes";
+
+describe("questionTypeSchema", () => {
+  it("accepts every type registered in QUESTION_TYPES (regression: this schema used to drift out of sync)", () => {
+    for (const type of Object.keys(QUESTION_TYPES)) {
+      expect(questionTypeSchema.safeParse(type).success).toBe(true);
+    }
+  });
+
+  it("rejects an unknown type", () => {
+    expect(questionTypeSchema.safeParse("not_a_real_type").success).toBe(false);
+  });
+});
 
 describe("sanitizeMetadata", () => {
   it("returns null for undefined input", () => {

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { QUESTION_TYPE_ORDER } from "./questionTypes";
+import type { QuestionType } from "./types";
 
 /** Slugs: lowercase letters, numbers, hyphens. 3-80 chars. No leading/trailing hyphen. */
 export const slugSchema = z
@@ -19,19 +21,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required.").max(200),
 });
 
-export const questionTypeSchema = z.enum([
-  "rating",
-  "multiple_choice",
-  "yes_no",
-  "nps",
-  "short_text",
-  "long_text",
-  "email",
-  "number",
-  "slider",
-  "date",
-  "statement",
-]);
+// Derived from QUESTION_TYPE_ORDER (the registry's own enumeration) rather than a second
+// hand-maintained list — a new type only needs adding in one place now. (This schema used
+// to drift out of sync with the registry, silently 400-ing every request for a new type.)
+export const questionTypeSchema = z.enum(QUESTION_TYPE_ORDER as [QuestionType, ...QuestionType[]]);
 
 export const logicRuleSchema = z.object({
   questionId: z.string().min(1),
