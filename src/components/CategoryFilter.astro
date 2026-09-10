@@ -1,0 +1,66 @@
+---
+/**
+ * Client-side filter pills for a `.post-index` list. Progressive
+ * enhancement: every row is server-rendered and visible without JS; this
+ * just hides what's already there.
+ */
+interface Props {
+  tags: string[];
+  targetId: string;
+}
+const { tags, targetId } = Astro.props;
+---
+
+<div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter posts by category" data-category-filter data-target={targetId}>
+  <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All</button>
+  {
+    tags.map((tag) => (
+      <button type="button" class="filter-pill" data-filter={tag} aria-pressed="false">
+        {tag}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .filter-pill {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border: 2px solid var(--border);
+    padding: 0.4rem 0.75rem;
+    color: var(--fg);
+    transition: background-color 0.1s linear, color 0.1s linear;
+  }
+  .filter-pill:hover {
+    background: var(--bg-subtle);
+  }
+  .filter-pill[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-category-filter]').forEach((bar) => {
+    const targetId = bar.dataset.target!;
+    const list = document.getElementById(targetId);
+    if (!list) return;
+
+    const filterButtons = bar.querySelectorAll<HTMLButtonElement>('.filter-pill');
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('.post-row'));
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter!;
+        filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        rows.forEach((row) => {
+          const tags = (row.dataset.tags ?? '').split('|');
+          const show = filter === 'all' || tags.includes(filter);
+          row.style.display = show ? '' : 'none';
+        });
+      });
+    });
+  });
+</script>

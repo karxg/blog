@@ -1,0 +1,69 @@
+---
+/**
+ * Deterministic flat-color geometric placeholder for posts without a
+ * heroImage. Same seed (post slug) always produces the same pattern, and
+ * every variant is built from the active theme's own tokens (accent/fg/bg)
+ * so it never clashes with whichever theme the visitor has picked.
+ */
+interface Props {
+  seed: string;
+  class?: string;
+}
+const { seed, class: className } = Astro.props;
+
+function hashString(input: string): number {
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    hash = (hash << 5) - hash + input.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+const hash = hashString(seed);
+const variant = hash % 4;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 100 100"
+  preserveAspectRatio="none"
+  class:list={['h-full w-full', className]}
+  role="img"
+  aria-hidden="true"
+>
+  <rect width="100" height="100" fill="var(--accent)" />
+  {
+    variant === 0 && (
+      /* diagonal split */
+      <polygon points="0,0 100,0 0,100" fill="var(--fg)" />
+    )
+  }
+  {
+    variant === 1 && (
+      /* three thick stripes */
+      <>
+        <rect x="0" y="0" width="100" height="34" fill="var(--fg)" />
+        <rect x="0" y="68" width="100" height="32" fill="var(--fg)" />
+      </>
+    )
+  }
+  {
+    variant === 2 && (
+      /* offset quadrant blocks */
+      <>
+        <rect x="0" y="0" width="50" height="50" fill="var(--fg)" />
+        <rect x="50" y="50" width="50" height="50" fill="var(--fg)" />
+      </>
+    )
+  }
+  {
+    variant === 3 && (
+      /* centered cross */
+      <>
+        <rect x="40" y="0" width="20" height="100" fill="var(--fg)" />
+        <rect x="0" y="40" width="100" height="20" fill="var(--fg)" />
+      </>
+    )
+  }
+</svg>

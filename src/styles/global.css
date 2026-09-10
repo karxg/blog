@@ -1,0 +1,396 @@
+/* Hallmark · macrostructure: Numbered Index (custom — brutalist editorial
+ * list, no card catalog available in this environment) · tone: brutalist
+ * anchor: flat ink accents (indigo/sky/teal/violet/crimson), hard black/
+ * white borders, no radius, monospace meta labels */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------- */
+/* Theme tokens — brutalist: flat ink accents, hard black/white borders.  */
+/*                                                                        */
+/* Each accent theme defines a light palette on [data-theme="name"] and a */
+/* dark override on .dark[data-theme="name"]. "indigo" also lives on      */
+/* :root so the site has sane colors before JS sets data-theme.           */
+/* ---------------------------------------------------------------------- */
+
+:root,
+[data-theme="indigo"] {
+  --bg: #ffffff;
+  --bg-subtle: #f2f2f0;
+  --fg: #0a0a0a;
+  --fg-muted: #57565f;
+  --border: #0a0a0a;
+  --accent: #4338ca;
+  --accent-fg: #ffffff;
+  --selection: #d9d4ff;
+}
+.dark[data-theme="indigo"],
+.dark:root {
+  --bg: #0a0a0a;
+  --bg-subtle: #161616;
+  --fg: #f5f5f2;
+  --fg-muted: #9a99a2;
+  --border: #f5f5f2;
+  --accent: #a5a0ff;
+  --accent-fg: #0a0a0a;
+  --selection: #2c2470;
+}
+
+[data-theme="sky"] {
+  --bg: #ffffff;
+  --bg-subtle: #f0f2f2;
+  --fg: #0a0a0a;
+  --fg-muted: #52585b;
+  --border: #0a0a0a;
+  --accent: #0369a1;
+  --accent-fg: #ffffff;
+  --selection: #bfe6fb;
+}
+.dark[data-theme="sky"] {
+  --bg: #0a0a0a;
+  --bg-subtle: #121818;
+  --fg: #f5f5f2;
+  --fg-muted: #93a0a3;
+  --border: #f5f5f2;
+  --accent: #5fd3ff;
+  --accent-fg: #0a0a0a;
+  --selection: #0a3a52;
+}
+
+[data-theme="teal"] {
+  --bg: #ffffff;
+  --bg-subtle: #eff3f1;
+  --fg: #0a0a0a;
+  --fg-muted: #4f5957;
+  --border: #0a0a0a;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --selection: #bcefe7;
+}
+.dark[data-theme="teal"] {
+  --bg: #0a0a0a;
+  --bg-subtle: #0f1615;
+  --fg: #f5f5f2;
+  --fg-muted: #8fa19d;
+  --border: #f5f5f2;
+  --accent: #4fe8d4;
+  --accent-fg: #0a0a0a;
+  --selection: #0c3833;
+}
+
+[data-theme="violet"] {
+  --bg: #ffffff;
+  --bg-subtle: #f2f0f4;
+  --fg: #0a0a0a;
+  --fg-muted: #55525c;
+  --border: #0a0a0a;
+  --accent: #6d28d9;
+  --accent-fg: #ffffff;
+  --selection: #e2d4fc;
+}
+.dark[data-theme="violet"] {
+  --bg: #0a0a0a;
+  --bg-subtle: #14121a;
+  --fg: #f5f5f2;
+  --fg-muted: #9c96a8;
+  --border: #f5f5f2;
+  --accent: #c1a5ff;
+  --accent-fg: #0a0a0a;
+  --selection: #2f2150;
+}
+
+[data-theme="crimson"] {
+  --bg: #ffffff;
+  --bg-subtle: #f1f1f2;
+  --fg: #0a0a0a;
+  --fg-muted: #53545b;
+  --border: #0a0a0a;
+  --accent: #dc2626;
+  --accent-fg: #ffffff;
+  --selection: #fbd0d0;
+}
+.dark[data-theme="crimson"] {
+  --bg: #0a0a0a;
+  --bg-subtle: #131417;
+  --fg: #f5f5f2;
+  --fg-muted: #96979f;
+  --border: #f5f5f2;
+  --accent: #ff6b6b;
+  --accent-fg: #0a0a0a;
+  --selection: #401414;
+}
+
+@theme inline {
+  --color-surface: var(--bg);
+  --color-surface-2: var(--bg-subtle);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --font-sans: "InterVariable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  transition: background-color 0.1s linear, color 0.1s linear;
+}
+
+::selection {
+  background-color: var(--selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Visible focus ring everywhere, keyboard-only via :focus-visible. Square,
+   not rounded — matches the box language used throughout. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Small uppercase monospace label — used for meta rows, eyebrows, tags. */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Numbered post index — the site's one way of listing posts.             */
+/* ---------------------------------------------------------------------- */
+
+.post-index {
+  list-style: none;
+  border-top: 2px solid var(--border);
+}
+.post-row {
+  border-bottom: 2px solid var(--border);
+}
+.post-row-link {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+  transition: background-color 0.1s linear;
+}
+.post-row-link:hover {
+  background: var(--bg-subtle);
+}
+.post-row-num {
+  flex-shrink: 0;
+  width: 2.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+.post-row-thumb {
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border: 2px solid var(--border);
+}
+.post-row-body {
+  min-width: 0;
+  flex: 1;
+}
+.post-row-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.post-row-excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+.post-row-arrow {
+  flex-shrink: 0;
+  font-size: 1.35rem;
+  transition: transform 0.15s ease;
+}
+.post-row-link:hover .post-row-arrow {
+  transform: translateX(5px);
+}
+@media (max-width: 640px) {
+  .post-row-thumb {
+    display: none;
+  }
+  .post-row-excerpt {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* Corner-mark bordered box (hero image, next-post nav, pull-quotes)      */
+/* ---------------------------------------------------------------------- */
+
+.corner-box {
+  position: relative;
+  border: 2px solid var(--border);
+}
+.corner-box .corner {
+  position: absolute;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fg);
+  background: var(--bg);
+  pointer-events: none;
+  user-select: none;
+}
+.corner-box .corner-tl {
+  top: -9px;
+  left: -9px;
+}
+.corner-box .corner-tr {
+  top: -9px;
+  right: -9px;
+}
+.corner-box .corner-bl {
+  bottom: -9px;
+  left: -9px;
+}
+.corner-box .corner-br {
+  bottom: -9px;
+  right: -9px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Prose styling for blog post content                                    */
+/* ---------------------------------------------------------------------- */
+
+.prose {
+  color: var(--fg);
+  max-width: 68ch;
+  line-height: 1.75;
+}
+.prose > * + * {
+  margin-top: 1.35em;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 2em;
+  margin-bottom: 0.6em;
+  scroll-margin-top: 6rem;
+}
+.prose h2 {
+  font-size: 1.5em;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.3em;
+}
+.prose h3 {
+  font-size: 1.2em;
+}
+.prose a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+.prose a:hover {
+  background: var(--accent);
+  color: var(--accent-fg);
+  text-decoration: none;
+}
+.prose strong {
+  font-weight: 700;
+}
+.prose blockquote {
+  position: relative;
+  border: 2px solid var(--border);
+  padding: 1.5em;
+  margin-left: 0;
+  margin-right: 0;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.prose blockquote p {
+  margin: 0;
+}
+.prose code:not(pre code) {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.prose pre {
+  padding: 1em;
+  overflow-x: auto;
+  border: 2px solid var(--border);
+  font-size: 0.875em;
+  line-height: 1.6;
+}
+.prose pre code {
+  font-family: var(--font-mono);
+}
+.prose img {
+  border: 2px solid var(--border);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose hr {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+.prose th {
+  background: var(--bg-subtle);
+}

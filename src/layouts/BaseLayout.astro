@@ -1,0 +1,52 @@
+---
+import '@/styles/global.css';
+import SEO from '@/components/SEO.astro';
+import SkipLink from '@/components/SkipLink.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { noFlashScript } from '@/lib/theme';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  article?: boolean;
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  tags?: string[];
+  /** Widen the container for card-grid pages (home, blog listing). Reading pages stay narrow. */
+  wide?: boolean;
+}
+
+const { title, description, image, article, publishedTime, modifiedTime, tags, wide = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline set:html={noFlashScript} />
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      article={article}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      tags={tags}
+    />
+  </head>
+  <body class="min-h-screen bg-surface text-fg antialiased">
+    <SkipLink />
+    <Header wide={wide} />
+    <main id="main" class:list={['mx-auto px-5 py-12', wide ? 'max-w-6xl' : 'max-w-3xl']}>
+      <slot />
+    </main>
+    <Footer wide={wide} />
+  </body>
+</html>

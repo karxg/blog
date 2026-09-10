@@ -1,0 +1,141 @@
+---
+import { THEMES } from '@/lib/theme';
+---
+
+<div class="relative">
+  <div class="flex items-center gap-1">
+    <button
+      id="mode-toggle"
+      type="button"
+      aria-label="Toggle light and dark mode"
+      class="grid size-9 place-items-center border-2 border-border text-fg-muted transition-colors hover:border-accent hover:text-fg"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-[18px] dark:hidden">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden size-[18px] dark:block">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+      </svg>
+    </button>
+
+    <button
+      id="theme-menu-button"
+      type="button"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls="theme-menu"
+      aria-label="Choose color theme"
+      class="grid size-9 place-items-center border-2 border-border text-fg-muted transition-colors hover:border-accent hover:text-fg"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-[18px]">
+        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+        <path d="M12 2a10 10 0 1 0 0 20 2.5 2.5 0 0 0 2-4 2 2 0 0 1 1.6-3.2H17a5 5 0 0 0 5-5c0-4.4-4.5-7.8-10-7.8Z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <ul
+    id="theme-menu"
+    role="menu"
+    aria-labelledby="theme-menu-button"
+    class="label-mono absolute right-0 top-11 hidden w-36 flex-col gap-0.5 border-2 border-border bg-surface p-1.5"
+  >
+    {
+      THEMES.map((t) => (
+        <li role="none">
+          <button
+            role="menuitemradio"
+            type="button"
+            data-theme-option={t.id}
+            class="theme-option flex w-full items-center gap-2.5 px-2.5 py-1.5 text-fg-muted hover:bg-surface-2 hover:text-fg"
+          >
+            <span class="size-3 border border-border" data-swatch={t.id} />
+            {t.label}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  #theme-menu.open {
+    display: flex;
+  }
+  [data-swatch='indigo'] {
+    background: #4338ca;
+  }
+  [data-swatch='sky'] {
+    background: #0369a1;
+  }
+  [data-swatch='teal'] {
+    background: #0f766e;
+  }
+  [data-swatch='violet'] {
+    background: #6d28d9;
+  }
+  [data-swatch='crimson'] {
+    background: #dc2626;
+  }
+  .theme-option[aria-checked='true'] {
+    background: var(--bg-subtle);
+    color: var(--fg);
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const modeBtn = document.getElementById('mode-toggle');
+  const menuBtn = document.getElementById('theme-menu-button');
+  const menu = document.getElementById('theme-menu');
+  const options = document.querySelectorAll<HTMLButtonElement>('.theme-option');
+
+  function syncOptions() {
+    const current = root.getAttribute('data-theme') || 'indigo';
+    options.forEach((opt) => {
+      opt.setAttribute('aria-checked', String(opt.dataset.themeOption === current));
+    });
+  }
+  syncOptions();
+
+  modeBtn?.addEventListener('click', () => {
+    const isDark = root.classList.toggle('dark');
+    localStorage.setItem('mode', isDark ? 'dark' : 'light');
+  });
+
+  function closeMenu() {
+    menu?.classList.remove('open');
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  }
+
+  menuBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = !menu?.classList.contains('open');
+    menu?.classList.toggle('open', willOpen);
+    menuBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (menu && !menu.contains(e.target as Node) && e.target !== menuBtn) {
+      closeMenu();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  options.forEach((opt) => {
+    opt.addEventListener('click', () => {
+      const theme = opt.dataset.themeOption!;
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      syncOptions();
+      closeMenu();
+    });
+  });
+</script>

@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import CoverPlaceholder from './CoverPlaceholder.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { title, description, heroImage, heroImageAlt, tags } = post.data;
+const category = tags[0];
+---
+
+<a href={`/blog/${post.id}`} class="group grid border-2 border-border sm:grid-cols-2">
+  <div class="aspect-video w-full overflow-hidden border-b-2 border-border sm:aspect-auto sm:border-b-0 sm:border-r-2">
+    {
+      heroImage ? (
+        <Image
+          src={heroImage}
+          alt={heroImageAlt ?? ''}
+          class="h-full w-full object-cover"
+          widths={[400, 800]}
+          sizes="(min-width: 640px) 50vw, 100vw"
+        />
+      ) : (
+        <CoverPlaceholder seed={post.id} />
+      )
+    }
+  </div>
+  <div class="flex flex-col justify-center gap-4 p-6 sm:p-10">
+    <p class="label-mono text-accent">Latest {category && `/ [${category}]`}</p>
+    <h2 class="text-3xl font-black leading-tight tracking-tight text-fg sm:text-4xl">{title}</h2>
+    <p class="leading-relaxed text-fg-muted">{description}</p>
+    <span class="mt-2 inline-flex w-fit items-center gap-2 border-2 border-fg bg-fg px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-surface transition-colors group-hover:bg-surface group-hover:text-fg">
+      Read now &rarr;
+    </span>
+  </div>
+</a>

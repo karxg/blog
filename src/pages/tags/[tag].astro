@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostListItem from '@/components/PostListItem.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = new Set(posts.flatMap((post) => post.data.tags));
+
+  return [...tags].map((tag) => {
+    const filtered = posts
+      .filter((post) => post.data.tags.includes(tag))
+      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+    return { params: { tag }, props: { tag, posts: filtered } };
+  });
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`[${tag}]`} description={`Posts tagged “${tag}”.`} wide>
+  <a href="/tags" class="label-mono mb-6 inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg">
+    &larr; All tags
+  </a>
+  <h1 class="text-4xl font-black tracking-tight text-fg">[{tag}]</h1>
+  <p class="label-mono mt-2 text-fg-muted">{posts.length} post{posts.length === 1 ? '' : 's'}</p>
+
+  <ol class="post-index mt-8">
+    {posts.map((post, i) => (
+      <PostListItem post={post} index={i} />
+    ))}
+  </ol>
+</BaseLayout>

@@ -1,0 +1,28 @@
+export const THEMES = [
+  { id: 'indigo', label: 'Indigo' },
+  { id: 'sky', label: 'Sky' },
+  { id: 'teal', label: 'Teal' },
+  { id: 'violet', label: 'Violet' },
+  { id: 'crimson', label: 'Crimson' },
+] as const;
+
+export type ThemeId = (typeof THEMES)[number]['id'];
+
+/**
+ * Inlined into <head> so theme + light/dark mode apply before first paint.
+ * Kept as a string (not a module import) so Astro can inject it verbatim
+ * into a blocking inline <script>.
+ */
+export const noFlashScript = `
+(function () {
+  try {
+    var root = document.documentElement;
+    var storedMode = localStorage.getItem('mode');
+    var storedTheme = localStorage.getItem('theme');
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var mode = storedMode || (prefersDark ? 'dark' : 'light');
+    root.classList.toggle('dark', mode === 'dark');
+    root.setAttribute('data-theme', storedTheme || 'indigo');
+  } catch (e) {}
+})();
+`;

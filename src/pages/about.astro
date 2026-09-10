@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE, SOCIAL_LINKS } from '@/lib/site';
+---
+
+<BaseLayout title="About" description={`About ${SITE.author}.`}>
+  <h1 class="text-4xl font-black tracking-tight text-fg">About</h1>
+
+  <div class="prose mt-6">
+    <p>
+      Hi, I’m {SITE.author}. I write about software, systems, and things I’m learning along the way.
+      This blog is where I think out loud — part notebook, part public record.
+    </p>
+    <p>
+      I built this site with <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>,
+      designed for speed, accessibility, and a distraction-free reading experience — with a few color
+      themes for good measure.
+    </p>
+    <p>Feel free to reach out through any of the links below.</p>
+  </div>
+
+  <div class="mt-8 flex flex-wrap gap-3">
+    {
+      SOCIAL_LINKS.map((link) => (
+        <a
+          href={link.href}
+          rel="me noopener noreferrer"
+          target={link.href.startsWith('http') ? '_blank' : undefined}
+          class="label-mono inline-flex items-center border-2 border-border px-4 py-2 text-fg-muted transition-colors hover:border-accent hover:text-accent"
+        >
+          [{link.label}]
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>

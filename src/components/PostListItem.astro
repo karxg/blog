@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '@/lib/format';
+import { readingMinutes } from '@/lib/reading-time';
+import CoverPlaceholder from './CoverPlaceholder.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  index: number;
+}
+const { post, index } = Astro.props;
+const { title, description, pubDate, heroImage, tags } = post.data;
+
+const minutes = readingMinutes(post.body ?? '');
+const category = tags[0];
+const num = String(index + 1).padStart(2, '0');
+---
+
+<li class="post-row" data-tags={tags.join('|')}>
+  <a href={`/blog/${post.id}`} class="post-row-link">
+    <span class="post-row-num" aria-hidden="true">{num}</span>
+    <div class="post-row-thumb">
+      {
+        heroImage ? (
+          <Image src={heroImage} alt="" class="h-full w-full object-cover" widths={[150, 300]} sizes="72px" />
+        ) : (
+          <CoverPlaceholder seed={post.id} />
+        )
+      }
+    </div>
+    <div class="post-row-body">
+      <div class="label-mono flex flex-wrap items-center gap-x-2 gap-y-1 text-fg-muted">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        <span aria-hidden="true">/</span>
+        <span>{minutes} min</span>
+        {category && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>[{category}]</span>
+          </>
+        )}
+      </div>
+      <h3 class="post-row-title">{title}</h3>
+      <p class="post-row-excerpt">{description}</p>
+    </div>
+    <span class="post-row-arrow" aria-hidden="true">&rarr;</span>
+  </a>
+</li>
