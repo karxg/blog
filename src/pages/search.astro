@@ -3,11 +3,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Search" description="Search the blog.">
-  <h1 class="text-2xl font-bold tracking-tight text-fg">Search</h1>
+  <h1 class="text-4xl font-black tracking-tight text-fg">Search</h1>
   <div id="search" class="mt-8"></div>
   <p id="search-fallback" class="mt-8 hidden text-fg-muted">
     Search is only available in the built site (it isn’t indexed during local dev). Run
-    <code class="rounded bg-surface-2 px-1.5 py-0.5">npm run build &amp;&amp; npm run preview</code> to try it.
+    <code class="border border-border bg-surface-2 px-1.5 py-0.5 font-mono">npm run build &amp;&amp; npm run preview</code> to try it.
   </p>
 </BaseLayout>
 
@@ -19,7 +19,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     --pagefind-ui-border: var(--border);
     --pagefind-ui-tag: var(--bg-subtle);
     --pagefind-ui-font: var(--font-sans);
-    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-border-radius: 0px;
   }
 </style>
 

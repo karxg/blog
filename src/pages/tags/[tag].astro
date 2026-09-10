@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PostCard from '@/components/PostCard.astro';
+import PostListItem from '@/components/PostListItem.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -18,14 +18,16 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props;
 ---
 
-<BaseLayout title={`#${tag}`} description={`Posts tagged “${tag}”.`}>
-  <a href="/tags" class="mb-6 inline-flex items-center gap-1 text-sm text-fg-muted transition-colors hover:text-fg">
+<BaseLayout title={`[${tag}]`} description={`Posts tagged “${tag}”.`} wide>
+  <a href="/tags" class="label-mono mb-6 inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg">
     &larr; All tags
   </a>
-  <h1 class="text-2xl font-bold tracking-tight text-fg">#{tag}</h1>
-  <p class="mt-2 text-fg-muted">{posts.length} post{posts.length === 1 ? '' : 's'}</p>
+  <h1 class="text-4xl font-black tracking-tight text-fg">[{tag}]</h1>
+  <p class="label-mono mt-2 text-fg-muted">{posts.length} post{posts.length === 1 ? '' : 's'}</p>
 
-  <div class="mt-8 divide-y divide-border">
-    {posts.map((post) => <PostCard post={post} />)}
-  </div>
+  <ol class="post-index mt-8">
+    {posts.map((post, i) => (
+      <PostListItem post={post} index={i} />
+    ))}
+  </ol>
 </BaseLayout>

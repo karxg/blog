@@ -4,14 +4,14 @@ import { GISCUS } from '@/lib/giscus';
 
 {
   GISCUS.enabled ? (
-    <section class="mt-16 border-t border-border pt-10" aria-label="Comments">
-      <h2 class="mb-6 text-lg font-semibold text-fg">Discussion</h2>
+    <section class="mt-16 border-t-2 border-border pt-10" aria-label="Comments">
+      <h2 class="label-mono mb-6 text-fg">[ Discussion ]</h2>
       <div id="giscus-container" />
     </section>
   ) : (
-    <section class="mt-16 border-t border-border pt-10 text-sm text-fg-muted" aria-label="Comments">
+    <section class="mt-16 border-t-2 border-border pt-10 text-sm text-fg-muted" aria-label="Comments">
       Comments aren't configured yet. Add your giscus repo/category IDs in{' '}
-      <code class="rounded bg-surface-2 px-1.5 py-0.5">src/lib/giscus.ts</code> to enable them.
+      <code class="border border-border bg-surface-2 px-1.5 py-0.5 font-mono">src/lib/giscus.ts</code> to enable them.
     </section>
   )
 }

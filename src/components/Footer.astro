@@ -9,10 +9,10 @@ const { wide = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-24 border-t border-border">
+<footer class="mt-24 border-t-2 border-border">
   <div
     class:list={[
-      'mx-auto flex flex-col items-center gap-3 px-5 py-8 text-sm text-fg-muted sm:flex-row sm:justify-between',
+      'label-mono mx-auto flex flex-col items-center gap-3 px-5 py-8 text-fg-muted sm:flex-row sm:justify-between',
       wide ? 'max-w-6xl' : 'max-w-3xl',
     ]}
   >
@@ -20,7 +20,7 @@ const year = new Date().getFullYear();
     <nav aria-label="Footer" class="flex items-center gap-4">
       {
         NAV_LINKS.map((link) => (
-          <a href={link.href} class="transition-colors hover:text-fg">
+          <a href={link.href} class="transition-colors hover:text-accent">
             {link.label}
           </a>
         ))

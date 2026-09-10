@@ -11,8 +11,8 @@ const { post } = Astro.props;
 <CornerBox>
   <a href={`/blog/${post.id}`} class="group flex items-center justify-between gap-4 p-6">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-wider text-fg-muted">Next</p>
-      <p class="mt-1 text-lg font-bold text-fg transition-colors group-hover:text-accent">{post.data.title}</p>
+      <p class="label-mono text-fg-muted">[ Next ]</p>
+      <p class="mt-1 text-lg font-black text-fg transition-colors group-hover:text-accent">{post.data.title}</p>
     </div>
     <span class="shrink-0 text-xl text-fg-muted transition-transform group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">
       &rarr;

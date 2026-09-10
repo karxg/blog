@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPathsOptions } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PostCard from '@/components/PostCard.astro';
+import PostListItem from '@/components/PostListItem.astro';
 import CategoryFilter from '@/components/CategoryFilter.astro';
 import Pagination from '@/components/Pagination.astro';
 import { getCollection } from 'astro:content';
@@ -19,14 +19,16 @@ const { page, tags } = Astro.props;
 ---
 
 <BaseLayout title="Blog" description="All posts." wide>
-  <h1 class="text-2xl font-bold tracking-tight text-fg">Blog</h1>
-  <p class="mt-2 text-fg-muted">{page.total} post{page.total === 1 ? '' : 's'}</p>
+  <h1 class="text-4xl font-black tracking-tight text-fg">Blog</h1>
+  <p class="label-mono mt-2 text-fg-muted">{page.total} post{page.total === 1 ? '' : 's'}</p>
 
   <div class="mt-8">
-    <CategoryFilter tags={tags} targetId="blog-grid" />
-    <div id="blog-grid" class="post-collection" data-view="cards">
-      {page.data.map((post) => <PostCard post={post} />)}
-    </div>
+    <CategoryFilter tags={tags} targetId="blog-list" />
+    <ol id="blog-list" class="post-index">
+      {page.data.map((post, i) => (
+        <PostListItem post={post} index={page.start + i} />
+      ))}
+    </ol>
   </div>
 
   <Pagination page={page} />

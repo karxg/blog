@@ -1,8 +1,9 @@
 ---
 /**
- * Deterministic gradient placeholder for posts without a heroImage.
- * Same seed (post slug/title) always produces the same gradient, so
- * cards stay visually stable across rebuilds.
+ * Deterministic flat-color geometric placeholder for posts without a
+ * heroImage. Same seed (post slug) always produces the same pattern, and
+ * every variant is built from the active theme's own tokens (accent/fg/bg)
+ * so it never clashes with whichever theme the visitor has picked.
  */
 interface Props {
   seed: string;
@@ -20,26 +21,49 @@ function hashString(input: string): number {
 }
 
 const hash = hashString(seed);
-const hueA = hash % 360;
-const hueB = (hueA + 45 + (hash % 30)) % 360;
-const gradientId = `cover-${hash}`;
+const variant = hash % 4;
 ---
 
 <svg
   xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 400 225"
-  preserveAspectRatio="xMidYMid slice"
+  viewBox="0 0 100 100"
+  preserveAspectRatio="none"
   class:list={['h-full w-full', className]}
   role="img"
   aria-hidden="true"
 >
-  <defs>
-    <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color={`hsl(${hueA} 70% 55%)`} />
-      <stop offset="100%" stop-color={`hsl(${hueB} 70% 45%)`} />
-    </linearGradient>
-  </defs>
-  <rect width="400" height="225" fill={`url(#${gradientId})`} />
-  <circle cx={320 + (hash % 40)} cy={50 + (hash % 30)} r="65" fill="rgba(255,255,255,0.08)" />
-  <circle cx={70 - (hash % 30)} cy={180} r="85" fill="rgba(255,255,255,0.06)" />
+  <rect width="100" height="100" fill="var(--accent)" />
+  {
+    variant === 0 && (
+      /* diagonal split */
+      <polygon points="0,0 100,0 0,100" fill="var(--fg)" />
+    )
+  }
+  {
+    variant === 1 && (
+      /* three thick stripes */
+      <>
+        <rect x="0" y="0" width="100" height="34" fill="var(--fg)" />
+        <rect x="0" y="68" width="100" height="32" fill="var(--fg)" />
+      </>
+    )
+  }
+  {
+    variant === 2 && (
+      /* offset quadrant blocks */
+      <>
+        <rect x="0" y="0" width="50" height="50" fill="var(--fg)" />
+        <rect x="50" y="50" width="50" height="50" fill="var(--fg)" />
+      </>
+    )
+  }
+  {
+    variant === 3 && (
+      /* centered cross */
+      <>
+        <rect x="40" y="0" width="20" height="100" fill="var(--fg)" />
+        <rect x="0" y="40" width="100" height="20" fill="var(--fg)" />
+      </>
+    )
+  }
 </svg>

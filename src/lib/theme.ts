@@ -3,7 +3,7 @@ export const THEMES = [
   { id: 'sky', label: 'Sky' },
   { id: 'teal', label: 'Teal' },
   { id: 'violet', label: 'Violet' },
-  { id: 'slate', label: 'Slate' },
+  { id: 'crimson', label: 'Crimson' },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];

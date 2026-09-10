@@ -10,15 +10,15 @@ const { wide = false } = Astro.props;
 const { pathname } = Astro.url;
 ---
 
-<header class="border-b border-border">
+<header class="border-b-2 border-border">
   <div class:list={['mx-auto flex items-center justify-between gap-4 px-5 py-4', wide ? 'max-w-6xl' : 'max-w-3xl']}>
     <a href="/" class="min-w-0">
-      <div class="text-[15px] font-semibold tracking-tight text-fg">{SITE.title}</div>
-      <div class="truncate text-xs text-fg-muted">{SITE.tagline}</div>
+      <div class="text-lg font-black tracking-tight text-fg">{SITE.title}</div>
+      <div class="label-mono truncate text-fg-muted">{SITE.tagline}</div>
     </a>
 
     <div class="flex shrink-0 items-center gap-4">
-      <nav aria-label="Primary" class="hidden items-center gap-5 sm:flex">
+      <nav aria-label="Primary" class="label-mono hidden items-center gap-5 sm:flex">
         {
           NAV_LINKS.map((link) => {
             const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
@@ -26,10 +26,7 @@ const { pathname } = Astro.url;
               <a
                 href={link.href}
                 aria-current={active ? 'page' : undefined}
-                class:list={[
-                  'text-sm transition-colors hover:text-fg',
-                  active ? 'font-medium text-fg' : 'text-fg-muted',
-                ]}
+                class:list={['transition-colors hover:text-accent', active ? 'text-fg' : 'text-fg-muted']}
               >
                 {link.label}
               </a>
@@ -41,9 +38,9 @@ const { pathname } = Astro.url;
       <a
         href="/search"
         aria-label="Search"
-        class="grid size-9 place-items-center rounded-full border border-border text-fg-muted transition-colors hover:border-accent hover:text-fg"
+        class="grid size-9 place-items-center border-2 border-border text-fg-muted transition-colors hover:border-accent hover:text-fg"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-[18px]">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-[18px]">
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m21 21-4.3-4.3"></path>
         </svg>
@@ -53,14 +50,14 @@ const { pathname } = Astro.url;
 
       <a
         href="/rss.xml"
-        class="hidden items-center rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg transition-opacity hover:opacity-90 sm:inline-flex"
+        class="label-mono hidden items-center border-2 border-fg bg-fg px-4 py-2 text-surface transition-colors hover:bg-surface hover:text-fg sm:inline-flex"
       >
         Subscribe
       </a>
     </div>
   </div>
 
-  <nav aria-label="Primary mobile" class="flex items-center gap-4 overflow-x-auto border-t border-border px-5 py-2.5 sm:hidden">
+  <nav aria-label="Primary mobile" class="label-mono flex items-center gap-4 overflow-x-auto border-t-2 border-border px-5 py-2.5 sm:hidden">
     {
       NAV_LINKS.map((link) => {
         const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
@@ -68,13 +65,13 @@ const { pathname } = Astro.url;
           <a
             href={link.href}
             aria-current={active ? 'page' : undefined}
-            class:list={['whitespace-nowrap text-sm', active ? 'font-medium text-fg' : 'text-fg-muted']}
+            class:list={['whitespace-nowrap', active ? 'text-fg' : 'text-fg-muted']}
           >
             {link.label}
           </a>
         );
       })
     }
-    <a href="/rss.xml" class="whitespace-nowrap text-sm font-medium text-accent">Subscribe</a>
+    <a href="/rss.xml" class="whitespace-nowrap text-accent">Subscribe</a>
   </nav>
 </header>
